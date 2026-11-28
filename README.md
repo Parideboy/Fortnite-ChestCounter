@@ -221,6 +221,8 @@ ChestCounter.exe --overlay-preview <file.png>   save previews of the overlay, th
 
 Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (Windows x64), then double-click **`build.bat`**: the exe is written to `dist\ChestCounter.exe`. The GitHub Actions workflow builds the exe on every push and attaches it to a release when a `v*` tag is pushed, with the text of [`RELEASE_NOTES.md`](RELEASE_NOTES.md) (also shown in the counter after an update).
 
+Want to contribute? Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+
 ## License and credits
 
 [MIT](LICENSE). Replay reading is based on [FortniteReplayDecompressor](https://github.com/Shiqan/FortniteReplayDecompressor) by Shiqan (MIT), slightly modified: see [`lib/PATCHES.md`](lib/PATCHES.md). The window uses [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/). The headings use the [Pirata One](https://fonts.google.com/specimen/Pirata+One) font (SIL Open Font License, [`src/ChestCounter/Assets/PirataOne-OFL.txt`](src/ChestCounter/Assets/PirataOne-OFL.txt)). Treasure pictures and schedule: [fortnite.bot](https://fortnite.bot). Thanks to [koiseka](https://github.com/koiseka) for their counting fixes ([#6](../../pull/6)).
