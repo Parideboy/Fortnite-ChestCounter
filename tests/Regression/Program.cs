@@ -184,6 +184,35 @@ if (artifactIndex >= 0 && artifactIndex + 1 < args.Length)
         File.WriteAllText(Path.Combine(artifacts.Folder, "gui.html"), guiPage);
         Assert(!guiPage.Contains("__TOKEN__") && !guiPage.Contains("__FONT__") && !guiPage.Contains("__PENCIL__"), "GUI page placeholders left");
     });
+    Check("Report has the match filter and its per-match data", () =>
+    {
+        L.Set("fr");
+        var data = new TrackerData { AnalyzerVersion = ReplayAnalyzer.CurrentVersion };
+        for (var i = 0; i < 3; i++)
+        {
+            var m = new MatchRecord { PlayerName = "filter-player", SessionId = "filter-" + i,
+                MatchStartUtc = new DateTime(2026, 11, 8 + i, 2, 0, 0, DateTimeKind.Utc),
+                ChestsOpened = 10 + i, AnalyzerVersion = ReplayAnalyzer.CurrentVersion };
+            m.TreasureFinds.Add(new TreasureFind { Item = "Feu d'artifice doré", SourceKind = ChestKinds.Rare });
+            data.Matches.Add(m);
+        }
+        var html = ReportWriter.Report(new Config(), data, Array.Empty<Profile>());
+        Assert(html.Contains("id=\"filters\"") && html.Contains("class=\"chip\" data-n=\"1\""), "filter chips missing");
+        foreach (var n in new[] { "3", "5", "10", "20", "50", "0" })
+            Assert(html.Contains("data-n=\"" + n + "\""), "filter chip " + n + " missing");
+        var start = html.IndexOf("<script type=\"application/json\" id=\"cfdata\">", StringComparison.Ordinal);
+        Assert(start >= 0, "filter data missing");
+        start = html.IndexOf('>', start) + 1;
+        var json = html[start..html.IndexOf("</script>", start, StringComparison.Ordinal)];
+        using var doc = System.Text.Json.JsonDocument.Parse(json);
+        var root = doc.RootElement;
+        Assert(root.GetProperty("rows").GetArrayLength() == 3, "filter data must hold one row per match");
+        var row = root.GetProperty("rows")[0];
+        Assert(row.GetArrayLength() == 6, "filter row must be chests, squad chests, treasures, team treasures, session, day");
+        Assert(root.GetProperty("days").GetArrayLength() == 30, "filter data must hold the 30 days of the chart");
+        Assert(root.GetProperty("text").GetProperty("chest").GetString() == "coffre", "filter texts must be translated");
+        Assert(html.Contains("id=\"tcount-matches\"") && html.Contains("data-i=\"0\""), "filter row markers missing");
+    });
 Console.WriteLine($"{passed} passed, {failures.Count} failed");
 return failures.Count == 0 ? 0 : 1;
 

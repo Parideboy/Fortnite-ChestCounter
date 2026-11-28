@@ -184,14 +184,25 @@ public static class ReportWriter
         // Own treasures only: the team's are found with chests that are not counted here.
         var every = treasures > 0 ? (int)Math.Round((double)totalChests / treasures) : 0;
 
+        // Days of the chart (local time or UTC, from the settings): the page script needs them to filter per day.
+        var today = L.Shown(DateTime.UtcNow).Date;
+        var days = Enumerable.Range(0, 30).Select(i => today.AddDays(i - 29)).ToList();
+        var dayIndex = days.Select((d, i) => (d, i)).ToDictionary(x => x.d, x => x.i);
+        // Position of each match in the list (newest first): the page script hides the rows beyond the chosen count.
+        var order = matches.Select((m, i) => (m, i)).ToDictionary(x => x.m, x => x.i);
+
         var sb = new StringBuilder();
         var title = L.T("Compteur de coffres", "Chest Counter", "Contador de cofres", "宝箱カウンター");
         var updated = L.T(
             $"Mis à jour le {L.Shown(DateTime.UtcNow).ToString("dd/MM/yyyy", Fr)} à {L.Clock(L.Shown(DateTime.UtcNow), seconds: true)} · actualisation auto",
             $"Updated {L.Shown(DateTime.UtcNow).ToString("d MMM yyyy", Fr)} at {L.Clock(L.Shown(DateTime.UtcNow), seconds: true)} · auto refresh",
             $"Actualizado el {L.Shown(DateTime.UtcNow).ToString("dd/MM/yyyy", Fr)} a las {L.Clock(L.Shown(DateTime.UtcNow), seconds: true)} · actualización automática");
-        string Tile(string value, string label, string? sub = null) =>
-            $"""<div class="tile"><div class="v num">{value}</div><div class="l">{label}</div>{(sub != null ? $"<div class=\"s\">{sub}</div>" : "")}</div>""";
+        // id: the page script rewrites the figures of the tiles it can recompute (match filter).
+        string Tile(string value, string label, string? sub = null, string id = "", string subId = "") =>
+            $"""<div class="tile"><div class="v num"{(id.Length > 0 ? $" id=\"v-{id}\"" : "")}>{value}</div><div class="l"{(id.Length > 0 ? $" id=\"l-{id}\"" : "")}>{label}</div>{(sub != null ? $"<div class=\"s\"{(subId.Length > 0 ? $" id=\"{subId}\"" : "")}>{sub}</div>" : "")}</div>""";
+
+        // Match filter: chips above the tiles, then the per-match numbers the page script filters with.
+        var filters = FilterBar(matches, days, dayIndex, data.ManualAdjust);
 
         sb.Append($"""
             <!doctype html><html lang="{L.Code}"><head><meta charset="utf-8">
@@ -201,22 +212,20 @@ public static class ReportWriter
             <header><div class="brand">{ChestIcon}<div><h1 class="pirate">{title}</h1>{(player.Length > 0 ? $"<div class=\"who\"><b>{H(player)}</b></div>" : "")}</div></div>
             <span class="muted" style="font-size:13px">{updated}</span></header>
             {LoadingCard(progress)}{NoticeCards()}{ProfilesLine(profiles, player)}
+            {filters}
             <section class="tiles{(teamChests > 0 ? " hassquad" : "")}">
-              <div class="tile hero"><button type="button" class="editbtn" id="editchests" title="{H(L.T("Modifier mon nombre de coffres", "Edit my number of chests", "Modificar mi número de cofres"))}" aria-label="{H(L.T("Modifier mon nombre de coffres", "Edit my number of chests", "Modificar mi número de cofres"))}">{PencilIcon}</button><div class="k">{L.T("Coffres au total", "Chests in total", "Cofres en total")}</div><div class="v num">{grandTotal.ToString("N0", Fr)}</div><div class="l">{L.T($"ouverts ou détruits par toi · {session.ToString("N0", Fr)} depuis le lancement", $"opened or destroyed by you · {session.ToString("N0", Fr)} since the tool started", $"abiertos o destruidos por ti · {session.ToString("N0", Fr)} desde que se abrió")}{(data.ManualAdjust != 0 ? "<br>" + L.T($"dont {data.ManualAdjust.ToString("+#,0;-#,0", Fr)} ajoutés à la main", $"{data.ManualAdjust.ToString("+#,0;-#,0", Fr)} of them added by hand", $"de ellos, {data.ManualAdjust.ToString("+#,0;-#,0", Fr)} añadidos a mano") : "")}</div></div>
-              {(teamChests > 0 ? Tile((grandTotal + teamChests).ToString("N0", Fr), L.T("total de l'équipe", "squad total", "total del equipo") + SquadInfo, L.T($"toi + {teamChests.ToString("N0", Fr)} par tes coéquipiers", $"you + {teamChests.ToString("N0", Fr)} by your teammates", $"tú + {teamChests.ToString("N0", Fr)} de tus compañeros")).Replace("<div class=\"tile\">", "<div class=\"tile squadtile\">") : "")}
-              {Tile(matches.Count.ToString("N0", Fr), L.T("parties analysées", "matches analyzed", "partidas analizadas", "解析した試合数"))}
-              {Tile(avg.ToString("0.0", Fr), L.T("coffres par partie", "chests per match", "cofres por partida", "1試合あたりの宝箱"))}
-              {Tile(best.ToString("N0", Fr), L.T("record en une partie", "best match", "récord en una partida", "1試合の最高記録"))}
-              {Tile(treasures.ToString("N0", Fr), L.T("trésors trouvés", "treasures found", "tesoros encontrados"),
+              <div class="tile hero" data-manual="{data.ManualAdjust}"><button type="button" class="editbtn" id="editchests" title="{H(L.T("Modifier mon nombre de coffres", "Edit my number of chests", "Modificar mi número de cofres"))}" aria-label="{H(L.T("Modifier mon nombre de coffres", "Edit my number of chests", "Modificar mi número de cofres"))}">{PencilIcon}</button><div class="k" id="k-total">{L.T("Coffres au total", "Chests in total", "Cofres en total")}</div><div class="v num" id="v-total">{grandTotal.ToString("N0", Fr)}</div><div class="l"><span id="hero-sub">{L.T($"ouverts ou détruits par toi · {session.ToString("N0", Fr)} depuis le lancement", $"opened or destroyed by you · {session.ToString("N0", Fr)} since the tool started", $"abiertos o destruidos por ti · {session.ToString("N0", Fr)} desde que se abrió")}</span>{(data.ManualAdjust != 0 ? "<br><span id=\"hero-manual\">" + L.T($"dont {data.ManualAdjust.ToString("+#,0;-#,0", Fr)} ajoutés à la main", $"{data.ManualAdjust.ToString("+#,0;-#,0", Fr)} of them added by hand", $"de ellos, {data.ManualAdjust.ToString("+#,0;-#,0", Fr)} añadidos a mano") + "</span>" : "")}</div></div>
+              {(teamChests > 0 ? Tile((grandTotal + teamChests).ToString("N0", Fr), L.T("total de l'équipe", "squad total", "total del equipo") + SquadInfo, L.T($"toi + {teamChests.ToString("N0", Fr)} par tes coéquipiers", $"you + {teamChests.ToString("N0", Fr)} by your teammates", $"tú + {teamChests.ToString("N0", Fr)} de tus compañeros"), "squad", "squad-sub").Replace("<div class=\"tile\">", "<div class=\"tile squadtile\">") : "")}
+              {Tile(matches.Count.ToString("N0", Fr), L.T("parties analysées", "matches analyzed", "partidas analizadas", "解析した試合数"), id: "n")}
+              {Tile(avg.ToString("0.0", Fr), L.T("coffres par partie", "chests per match", "cofres por partida", "1試合あたりの宝箱"), id: "avg")}
+              {Tile(best.ToString("N0", Fr), L.T("record en une partie", "best match", "récord en una partida", "1試合の最高記録"), id: "best")}              {Tile(treasures.ToString("N0", Fr), L.T("trésors trouvés", "treasures found", "tesoros encontrados"),
                   (every > 0 ? L.T($"1 tous les {every.ToString("N0", Fr)} coffres", $"1 every {every.ToString("N0", Fr)} chests", $"1 cada {every.ToString("N0", Fr)} cofres") : null)
-                  + (teamTreasures > 0 ? (every > 0 ? "<br>" : "") + L.T($"+{teamTreasures} par l'équipe (estimation)", $"+{teamTreasures} by the team (estimate)", $"+{teamTreasures} del equipo (estimación)") : ""))}
+                  + (teamTreasures > 0 ? (every > 0 ? "<br>" : "") + L.T($"+{teamTreasures} par l'équipe (estimation)", $"+{teamTreasures} by the team (estimate)", $"+{teamTreasures} del equipo (estimación)") : ""), "tre", "tre-sub")}
             </section>
             {(teamChests > 0 ? $"<div class=\"statsbar\">{Switch("showsquad", L.T("Afficher le total d'équipe", "Show the squad total", "Mostrar el total del equipo") + $" <span class=\"badge\">{L.T("imprécis", "inaccurate", "impreciso")}</span>")}</div>" : "")}
             """);
 
         // Last 30 days, one bar per day (the best day stands out).
-        var today = L.Shown(DateTime.UtcNow).Date;
-        var days = Enumerable.Range(0, 30).Select(i => today.AddDays(i - 29)).ToList();
         var perDay = days.Select(d => matches.Where(m => When(m).Date == d).Sum(m => m.ChestsOpened)).ToList();
         var max = Math.Max(1, perDay.Max());
         sb.Append($"<section><h2 class=\"pirate\">{L.T("Coffres par jour", "Chests per day", "Cofres por día")}</h2><div class=\"card chart\"><div class=\"bars\">");
@@ -231,7 +240,7 @@ public static class ReportWriter
         var bestDay = perDay[perDay.IndexOf(perDay.Max())];
         var bestDate = days[perDay.IndexOf(perDay.Max())];
         sb.Append($"</div><div class=\"axis\"><span>{days[0].ToString(L.T("dd/MM", "d MMM", "dd/MM", "M月d日"), Fr)}</span>"
-            + (bestDay > 0 ? $"<span>{L.T("meilleur jour", "best day", "mejor día")} : {bestDate.ToString(L.T("dd/MM", "d MMM", "dd/MM", "M月d日"), Fr)} · {L.Count(bestDay, "coffre", "chest", "cofre")}</span>" : "")
+            + (bestDay > 0 ? $"<span id=\"axis-best\">{L.T("meilleur jour", "best day", "mejor día")} : {bestDate.ToString(L.T("dd/MM", "d MMM", "dd/MM", "M月d日"), Fr)} · {L.Count(bestDay, "coffre", "chest", "cofre")}</span>" : "")
             + $"<span>{L.T("aujourd'hui", "today", "hoy", "今日")}</span></div></div></section>");
 
         // By chest type (with the other interactions, not in the total) | where the player's treasures come from.
@@ -297,7 +306,7 @@ public static class ReportWriter
         sb.Append("</section></div>");
 
         sb.Append(ChancesSection(grandTotal, matches, data.ManualEntries));
-        sb.Append(SeenSection(matches));
+        sb.Append(SeenSection(matches, order));
         sb.Append(CollectionSection(matches, data.ObtainedIds));
 
         // Treasures: the player's own, then (hidden unless asked) those found by teammates, shared with the whole team.
@@ -310,7 +319,7 @@ public static class ReportWriter
             var teamSwitch = teamRows.Count > 0
                 ? Switch("showteam", L.T($"Afficher aussi l'équipe (+{teamRows.Count}, estimation)", $"Also show the team (+{teamRows.Count}, estimate)", $"Mostrar también el equipo (+{teamRows.Count}, estimación)"))
                 : "";
-            sb.Append(FoldStart("treasures", $"{L.T("Trésors trouvés", "Treasures found", "Tesoros encontrados")} · <span class=\"num\">{treasures}</span>", open: false, Info(namesInfo), teamSwitch));
+            sb.Append(FoldStart("treasures", $"{L.T("Trésors trouvés", "Treasures found", "Tesoros encontrados")} · <span class=\"num\" id=\"tcount-treasures\">{treasures}</span>", open: false, Info(namesInfo), teamSwitch));
             sb.Append($"<div class=\"card\"><table id=\"t-treasures\"><tr><th>{L.T("Partie", "Match", "Partida", "試合")}</th><th>{L.T("Trésor", "Treasure", "Tesoro", "お宝")}</th><th>{L.T("Obtenu à", "Obtained at", "Momento", "入手時刻")}</th><th>{L.T("Source", "Source", "Origen", "入手元")}</th><th>{L.T("Par", "By", "Por")}</th></tr>");
             foreach (var (m, f, team) in treasureRows.Concat(teamRows).OrderByDescending(r => When(r.m)).ThenBy(r => r.f.ObtainedAtSeconds ?? 0))
             {
@@ -332,20 +341,20 @@ public static class ReportWriter
                     : TeamIcon + (string.IsNullOrEmpty(f.Teammate) ? L.T("un coéquipier", "a teammate", "un compañero") : H(f.Teammate));
                 var cls = team ? "r team" : f.SourceIsChest ? "r" : "r unusual";
                 var stars = f.FromGoldenChest ? "<span class=\"gold\">★★</span>" : "<span class=\"star\">★</span>";
-                sb.Append($"<tr class=\"{cls}\"><td class=\"nw num items\">{L.DateTimeShort(When(m))}</td><td>{stars} <b>{H(f.DisplayName)}</b></td><td class=\"nw num\">{when}</td><td>{source}</td><td class=\"by\">{who}</td></tr>");
+                sb.Append($"<tr class=\"{cls}\" data-i=\"{order[m]}\"><td class=\"nw num items\">{L.DateTimeShort(When(m))}</td><td>{stars} <b>{H(f.DisplayName)}</b></td><td class=\"nw num\">{when}</td><td>{source}</td><td class=\"by\">{who}</td></tr>");
             }
             sb.Append($"</table>{Pager("t-treasures")}</div>{FoldEnd}");
         }
 
         // Latest matches.
-        sb.Append(FoldStart("matches", $"{L.T("Dernières parties", "Latest matches", "Últimas partidas", "最近の試合")} · <span class=\"num\">{matches.Count.ToString("N0", Fr)}</span>", open: false));
+        sb.Append(FoldStart("matches", $"{L.T("Dernières parties", "Latest matches", "Últimas partidas", "最近の試合")} · <span class=\"num\" id=\"tcount-matches\">{matches.Count.ToString("N0", Fr)}</span>", open: false));
         sb.Append($"<div class=\"card\"><table id=\"t-matches\"><tr><th>{L.T("Date", "Date", "Fecha", "日時")}</th><th>{L.T("Mode", "Mode", "Modo", "モード")}</th><th>{L.T("Place", "Placement", "Puesto", "順位")}</th><th style=\"text-align:right\">{L.T("Coffres", "Chests", "Cofres", "宝箱")}</th>{(teamChests > 0 ? $"<th class=\"sq\" style=\"text-align:right\">{H(OverlayModel.SquadLabel)}</th>" : "")}<th>{L.T("Trésor", "Treasure", "Tesoro", "お宝")}</th></tr>");
         foreach (var m in matches)
         {
             var treasure = string.Join("<br>", m.TreasureFinds.Select(f => $"<span class=\"{(f.FromGoldenChest ? "gold" : "star")}\">{(f.FromGoldenChest ? "★★" : "★")} {H(f.DisplayName)}</span>"))
                 + string.Concat(m.TeamTreasureFinds.Select((f, i) => $"<span class=\"team\">{(i == 0 && m.TreasureFinds.Count == 0 ? "" : "<br>")}{TeamIcon} ★ {H(f.DisplayName)}</span>"));
             var win = m.Placement == 1;
-            sb.Append($"<tr class=\"r\"><td class=\"nw num items\">{L.DateTimeShort(When(m))}</td><td>{H(Pretty.Playlist(m.Playlist))}</td><td class=\"nw num\"{(win ? " style=\"color:#b9821c;font-weight:700\"" : "")}>{H(Pretty.Placement(m))}</td><td class=\"n num big\">{m.ChestsOpened}{(m.VehicleChestsMissing ? $" <span class=\"warn\" title=\"{H(VehicleWarning)}\">⚠</span>" : "")}</td>{(teamChests > 0 ? $"<td class=\"n num sq\" title=\"{H(string.Join(", ", m.TeamChests.Where(x => x.Chests > 0).Select(x => $"{x.Name} {x.Chests}")))}\">{(m.TeamChests.Count > 0 ? "+" + m.TeamChestsOpened : "")}</td>" : "")}<td class=\"items\">{treasure}</td></tr>");
+            sb.Append($"<tr class=\"r\" data-i=\"{order[m]}\"><td class=\"nw num items\">{L.DateTimeShort(When(m))}</td><td>{H(Pretty.Playlist(m.Playlist))}</td><td class=\"nw num\"{(win ? " style=\"color:#b9821c;font-weight:700\"" : "")}>{H(Pretty.Placement(m))}</td><td class=\"n num big\">{m.ChestsOpened}{(m.VehicleChestsMissing ? $" <span class=\"warn\" title=\"{H(VehicleWarning)}\">⚠</span>" : "")}</td>{(teamChests > 0 ? $"<td class=\"n num sq\" title=\"{H(string.Join(", ", m.TeamChests.Where(x => x.Chests > 0).Select(x => $"{x.Name} {x.Chests}")))}\">{(m.TeamChests.Count > 0 ? "+" + m.TeamChestsOpened : "")}</td>" : "")}<td class=\"items\">{treasure}</td></tr>");
         }
         sb.Append($"</table>{Pager("t-matches")}</div>");
         var blind = matches.Count(m => m.VehicleChestsMissing);
@@ -847,7 +856,7 @@ public static class ReportWriter
     /// golden chests opened within reach of the replay. Experimental: always shown, even empty, to be checked with
     /// friends before it is trusted.
     /// </summary>
-    private static string SeenSection(IReadOnlyList<MatchRecord> matches)
+    private static string SeenSection(IReadOnlyList<MatchRecord> matches, IReadOnlyDictionary<MatchRecord, int> order)
     {
         var rows = matches
             .SelectMany(m => m.SeenPrizes.Select(s => (m, s, Prize: TreasureCatalog.Find(s.PrizeId))))
@@ -859,7 +868,7 @@ public static class ReportWriter
             "A golden chest is sent to every player within about 150 m, with the treasure and the player who opened it: these were seen in your replays. A player farther away from you is not in them.",
             "Un cofre dorado se envía a todos los jugadores a unos 150 m, con el tesoro y el jugador que lo abrió: estos se vieron en tus repeticiones. Un jugador más lejos de ti no aparece.");
         var sb = new StringBuilder();
-        sb.Append(FoldStart("seen", $"{L.T("Ils l'ont eu dans tes parties", "They got it in your matches", "Lo consiguieron en tus partidas")} · <span class=\"num\">{rows.Count}</span>", open: false,
+        sb.Append(FoldStart("seen", $"{L.T("Ils l'ont eu dans tes parties", "They got it in your matches", "Lo consiguieron en tus partidas")} · <span class=\"num\" id=\"tcount-seen\">{rows.Count}</span>", open: false,
             $" <span class=\"exper\">{L.T("expérimental", "experimental", "experimental")}</span>{Info(info)}"));
         sb.Append("<div class=\"card\">");
         if (rows.Count == 0)
@@ -871,7 +880,7 @@ public static class ReportWriter
         foreach (var (m, s, prize) in rows)
         {
             var name = prize!.Kind == TreasureCatalog.PirateShop ? TreasureCatalog.KindName(prize.Kind) : prize.Name;
-            sb.Append($"<tr class=\"r\"><td class=\"nw num items\">{L.DateTimeShort(When(m))}</td><td><b>{H(s.Player)}</b></td><td><span class=\"gold\">★★</span> {H(name)}</td><td class=\"nw num\">{Pretty.Clock(s.TimeSeconds)}</td></tr>");
+            sb.Append($"<tr class=\"r\" data-i=\"{order[m]}\"><td class=\"nw num items\">{L.DateTimeShort(When(m))}</td><td><b>{H(s.Player)}</b></td><td><span class=\"gold\">★★</span> {H(name)}</td><td class=\"nw num\">{Pretty.Clock(s.TimeSeconds)}</td></tr>");
         }
         sb.Append($"</table>{Pager("t-seen")}</div>{FoldEnd}");
         return sb.ToString();
@@ -894,6 +903,68 @@ public static class ReportWriter
         "Fortnite n'a pas enregistré ce que ton véhicule a détruit dans ce replay : du butin de coffres a été vu le long de ton trajet sans aucun coffre enregistré, ces coffres ne peuvent pas être comptés. Désactive « Enregistrer des rediffusions de haute qualité » dans Fortnite (Paramètres → Jeu → Rediffusions) puis relance le jeu.",
         "Fortnite did not record what your vehicle destroyed in this replay: chest loot was seen along your drive with no chest recorded, so those chests cannot be counted. Turn off \"Record High Quality Replays\" in Fortnite (Settings → Game → Replays), then restart the game.",
         "Fortnite no grabó lo que destruyó tu vehículo en esta repetición: se vio botín de cofres a lo largo de tu trayecto sin ningún cofre grabado, así que esos cofres no se pueden contar. Desactiva «Grabar repeticiones de alta calidad» en Fortnite (Ajustes → Juego → Repeticiones) y reinicia el juego.");
+
+    /// <summary>
+    /// The match filter: chips choosing how many of the latest matches the figures cover (last match, 3, 5, 10, 20,
+    /// 50, all), then the per-match numbers the page script recomputes the tiles, the chart and the match tables with.
+    /// With JavaScript off, every chip is inactive and the page shows all matches, as without the filter.
+    /// </summary>
+    private static string FilterBar(IReadOnlyList<MatchRecord> matches, IReadOnlyList<DateTime> days,
+        IReadOnlyDictionary<DateTime, int> dayIndex, int manualAdjust)
+    {
+        var label = L.T("Parties prises en compte", "Matches included", "Partidas incluidas", "対象の試合");
+        var chips = new (int N, string Text)[]
+        {
+            (1, L.T("Dernière partie", "Last match", "Última partida", "最後の試合")),
+            (3, "3"),
+            (5, "5"),
+            (10, "10"),
+            (20, "20"),
+            (50, "50"),
+            (0, L.T("Toutes", "All", "Todas", "すべて")),
+        };
+        var sb = new StringBuilder();
+        sb.Append($"""<div id="filters" class="filters" role="group" aria-label="{H(label)}"><span class="muted">{H(label)} :</span>""");
+        foreach (var (n, text) in chips)
+        {
+            sb.Append($"""<button type="button" class="chip" data-n="{n.ToString(CultureInfo.InvariantCulture)}" aria-pressed="false">{H(text)}</button>""");
+        }
+        sb.Append("</div>");
+        // Numbers, dates and flags already in the report only: chests, squad chests, treasures and their day of the chart.
+        var data = new
+        {
+            rows = matches.Select(m => new[]
+            {
+                m.ChestsOpened,
+                m.TeamChestsOpened,
+                m.TreasureFinds.Count,
+                m.TeamTreasureFinds.Count,
+                IsThisSession(m) ? 1 : 0,
+                dayIndex.TryGetValue(When(m).Date, out var d) ? d : -1,
+            }).ToList(),
+            days = days.Select(d => d.ToString(L.T("dd/MM", "d MMM", "dd/MM", "M月d日"), Fr)).ToList(),
+            locale = L.Culture.Name,
+            lang = L.Code,
+            manual = manualAdjust,
+            text = new
+            {
+                // " : " is what the chart tooltips use between the day and the count.
+                sep = L.T(" : ", ": ", ": ", ": "),
+                chest = L.T("coffre", "chest", "cofre", "宝箱"),
+                chests = L.T("coffres", "chests", "cofres", "宝箱"),
+                bestDay = L.T("meilleur jour", "best day", "mejor día"),
+                hero = L.T("Coffres sur ces parties", "Chests in these matches", "Cofres en estas partidas", "この範囲の宝箱"),
+                heroSub = L.T("ouverts ou détruits par toi · {0} depuis le lancement", "opened or destroyed by you · {0} since the tool started", "abiertos o destruidos por ti · {0} desde que se abrió"),
+                manualOff = L.T("dont {0} ajustés à la main : non inclus ici", "{0} of them added by hand: not included here", "de ellos, {0} añadidos a mano: no incluidos aquí"),
+                squad = L.T("toi + {0} par tes coéquipiers", "you + {0} by your teammates", "tú + {0} de tus compañeros"),
+                every = L.T("1 tous les {0} coffres", "1 every {0} chests", "1 cada {0} cofres"),
+                teamTreasures = L.T("+{0} par l'équipe (estimation)", "+{0} by the team (estimate)", "+{0} del equipo (estimación)"),
+            },
+        };
+        var json = System.Text.Json.JsonSerializer.Serialize(data);
+        sb.Append($"""<script type="application/json" id="cfdata">{json}</script>""");
+        return sb.ToString();
+    }
 
     /// <summary>Messages of content.json for these days (text only, escaped).</summary>
     private static string NoticeCards() => string.Concat(TreasureCatalog.ActiveNotices(DateTime.UtcNow)

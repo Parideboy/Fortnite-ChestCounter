@@ -154,6 +154,12 @@ tr.unusual td{background:var(--warnbg)}
 .tsw input:focus-visible+.trk{outline:3px solid var(--gold);outline-offset:2px}
 .tsw .badge{display:inline-block;margin-left:2px;padding:1px 8px;border-radius:999px;background:#f6d8c9;color:var(--warn);font-size:12px;font-weight:700}
 .statsbar{display:flex;justify-content:flex-end;margin:-22px 0 -10px}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.filters .chip{font:inherit;font-weight:600;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--cink);cursor:pointer}
+.filters .chip:hover{border-color:var(--gold)}
+.filters .chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.filters .chip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#2a1c0f}
+tr.fi{display:none!important}
 .squadtile,.sq{display:none}
 body.showsquad .squadtile{display:flex}body.showsquad .sq{display:table-cell}
 body.showsquad .tiles.hassquad{grid-template-columns:repeat(7,minmax(0,1fr))}
