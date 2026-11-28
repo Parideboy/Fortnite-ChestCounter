@@ -43,12 +43,12 @@ public static class StatsSquad
         var section = Section(Html(matches), "Vehicles");
 
         var tiles = Tiles(section);
-        Assert(tiles.GetValueOrDefault("Time in vehicles") == "0:16", "vehicles: total time as h:mm");
-        Assert(tiles.GetValueOrDefault("Distance driven") == "17.0", "vehicles: total distance in km with one decimal");
-        Assert(tiles.GetValueOrDefault("Time per match with a vehicle") == "0:05", "vehicles: time averaged over the vehicle matches only");
-        Assert(tiles.GetValueOrDefault("Distance per match with a vehicle") == "5.7", "vehicles: distance averaged over the vehicle matches only");
+        Assert(tiles.GetValueOrDefault("Time in vehicles") == "16 min", "vehicles: total time with its unit");
+        Assert(tiles.GetValueOrDefault("Distance driven") == "17.0 km", "vehicles: total distance in km with one decimal");
+        Assert(tiles.GetValueOrDefault("Time per match with a vehicle") == "5 min", "vehicles: time averaged over the vehicle matches only");
+        Assert(tiles.GetValueOrDefault("Distance per match with a vehicle") == "5.7 km", "vehicles: distance averaged over the vehicle matches only");
         Assert(tiles.GetValueOrDefault("Matches with a vehicle") == "75.0%", "vehicles: share of the matches with a vehicle");
-        Assert(tiles.GetValueOrDefault("Longest drive") == "10.0", "vehicles: longest drive in km");
+        Assert(tiles.GetValueOrDefault("Longest drive") == "10.0 km", "vehicles: longest drive in km");
         Assert(section.Contains("5 Nov"), "vehicles: the date of the longest drive");
         Assert(section.Contains("⚠") && section.Contains("Fortnite did not record"), "vehicles: missing chests note");
     }

@@ -48,9 +48,10 @@ public static partial class ReportStats
         return sb.Append("</section>").ToString();
     }
 
-    /// <summary>A duration of the report: hours and minutes ("1:05"), as the drive times are read.</summary>
-    private static string Clock(int seconds) => $"{seconds / 3600}:{seconds % 3600 / 60:00}";
+    /// <summary>A duration with its unit ("1 h 05 min", "16 min", "52 s"): a bare "1:05" reads as h:mm or m:ss.</summary>
+    private static string Clock(int seconds) => seconds >= 3600 ? $"{seconds / 3600} h {seconds % 3600 / 60:00} min"
+        : seconds >= 60 ? $"{seconds / 60} min" : $"{seconds} s";
 
-    /// <summary>A distance in kilometres with one decimal ("12.4"), from the metres the analyzer saves.</summary>
-    private static string Km(double meters) => (meters / 1000).ToString("0.0", Fr);
+    /// <summary>A distance in kilometres with one decimal ("12.4 km"), from the metres the analyzer saves.</summary>
+    private static string Km(double meters) => (meters / 1000).ToString("0.0", Fr) + " km";
 }
