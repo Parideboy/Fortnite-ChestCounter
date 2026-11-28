@@ -30,6 +30,9 @@ public static partial class ReportStats
     {
         ("records", Records),
         ("modes", Modes),
+        ("pace", Pace),
+        ("placement", Placement),
+        ("destroyed", Destroyed),
         ("vehicles", Vehicles),
         ("containers", Containers),
         ("squad", Squad),
