@@ -219,6 +219,12 @@ if (artifactIndex >= 0 && artifactIndex + 1 < args.Length)
         Assert(root.GetProperty("text").GetProperty("chest").GetString() == "coffre", "filter texts must be translated");
         Assert(html.Contains("id=\"tcount-matches\"") && html.Contains("data-i=\"0\""), "filter row markers missing");
     });
+Check("Release notes: a What's new list in every language", () =>
+{
+    foreach (var code in L.Codes)
+        Assert(ReleaseNotes.WhatsNew(ReleaseNotes.Embedded, code).Count >= 3, $"No What's new list for {code}");
+    Assert(ReleaseNotes.WhatsNew(ReleaseNotes.Embedded, "ja")[0] != ReleaseNotes.WhatsNew(ReleaseNotes.Embedded, "en")[0], "Japanese notes fall back to English");
+});
 Console.WriteLine($"{passed} passed, {failures.Count} failed");
 return failures.Count == 0 ? 0 : 1;
 

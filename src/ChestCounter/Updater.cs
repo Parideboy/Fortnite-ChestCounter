@@ -10,12 +10,12 @@ public sealed record UpdateInfo(Version Version, string Tag, string AssetUrl, lo
 }
 
 /// <summary>
-/// Release notes are written in three sections separated by "---", each starting with "**English**", "**Français**"
-/// or "**Español**", with a bold "What's new" line followed by a bullet list. This picks the list of one language.
+/// Release notes are written in sections separated by "---", each starting with "**English**", "**Français**",
+/// "**Español**" or "**日本語**", with a bold "What's new" line followed by a bullet list. This picks the list of one language.
 /// </summary>
 public static class ReleaseNotes
 {
-    private static readonly Dictionary<string, string> SectionTitle = new() { ["en"] = "English", ["fr"] = "Français", ["es"] = "Español" };
+    private static readonly Dictionary<string, string> SectionTitle = new() { ["en"] = "English", ["fr"] = "Français", ["es"] = "Español", ["ja"] = "日本語" };
 
     /// <summary>RELEASE_NOTES.md of this version, built into the exe (also the text of its GitHub release).</summary>
     public static string? Embedded { get; } = LoadEmbedded();

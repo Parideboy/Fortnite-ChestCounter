@@ -7,8 +7,12 @@ public static class AppInfo
 
     public static string VersionText => $"{Version.Major}.{Version.Minor}.{Math.Max(0, Version.Build)}";
 
-    public const string Repo = "LED-N/Fortnite-ChestCounter";
+    /// <summary>Where this build gets its updates, and the project page linked from the window.</summary>
+    public const string Repo = "Parideboy/Fortnite-ChestCounter";
     public static string RepoUrl => "https://github.com/" + Repo;
+
+    /// <summary>Where the treasure hunt data and pictures are downloaded from: the original project, kept up to date weekly.</summary>
+    public const string ContentRepo = "LED-N/Fortnite-ChestCounter";
     public static string IssuesUrl => RepoUrl + "/issues";
 
     /// <summary>Path of ChestCounter.exe when running as the published exe (null under "dotnet ChestCounter.dll").</summary>
