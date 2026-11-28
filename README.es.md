@@ -40,7 +40,9 @@ Como Fortnite solo escribe la clave de descifrado de la repetición al terminar 
 
 ## Limpieza de repeticiones
 
-La limpieza automática está **desactivada por defecto**. Puedes activarla en la pestaña de ajustes tras aceptar el aviso. Elimina permanentemente las repeticiones antiguas analizadas, incluidas las guardadas manualmente en Fortnite: no pasan por la Papelera y no podrán restaurarse ni volver a analizarse. Antes de activarla, añade los archivos y carpetas que quieras conservar a `ProtectedReplayPaths` en `config.json` (rutas completas).
+La limpieza automática está **desactivada por defecto**. Puedes activarla en la pestaña de ajustes tras aceptar el aviso. Elimina permanentemente las repeticiones antiguas analizadas, incluidas las guardadas manualmente en Fortnite: no pasan por la Papelera y no podrán restaurarse ni volver a analizarse. Las **rutas protegidas**, justo debajo del interruptor, mantienen un archivo o una carpeta fuera de la limpieza: indica una ruta completa, pulsa **Proteger** y quita una entrada con su cruz. Una carpeta protegida cubre todo su contenido.
+
+La misma pestaña ofrece **Revisar la limpieza de repeticiones**, esté activada o no la limpieza automática: lista las repeticiones que la limpieza eliminaría ahora (nombre, tamaño, fecha) y el espacio que ocupan. Cada una tiene su botón **Eliminar permanentemente** con confirmación; después la lista se actualiza y muestra el espacio liberado. La lista se calcula al abrirla, nunca en segundo plano, y solo se puede eliminar una repetición de esa lista.
 
 Se conservan las 10 repeticiones más recientes (o más, según el ajuste) y todas las de los últimos siete días. Solo se pueden eliminar archivos completos y sin cambios, vinculados a una prueba de análisis correcto y a una partida guardada, tras obtener acceso exclusivo. Los análisis antiguos sin pruebas quedan excluidos hasta volver a analizarse. El historial, las estadísticas y los archivos auxiliares permanecen intactos.
 

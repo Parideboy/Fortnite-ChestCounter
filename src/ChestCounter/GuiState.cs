@@ -141,6 +141,7 @@ partial class Program
                 demosExists = Directory.Exists(config.DemosFolder),
                 autoCleanupReplays = config.AutoCleanupReplays,
                 replaysToKeep = Math.Max(10, config.ReplaysToKeep),
+                protectedPaths = config.ProtectedReplayPaths.ToList(),
             },
             paths = new { data = store.Folder, overlay = Path.GetFullPath(store.OverlayPath), errorLog = File.Exists(store.ErrorLogPath) ? store.ErrorLogPath : null },
             canUninstall = OperatingSystem.IsWindows() && AppInfo.ExePath != null,

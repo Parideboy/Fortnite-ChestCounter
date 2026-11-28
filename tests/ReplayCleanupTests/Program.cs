@@ -44,6 +44,7 @@ try
     Check(!ReplayCleanup.Eligible(first, config, data, now), "Protected folder");
     config.ProtectedReplayPaths.Clear(); config.ProtectedReplayPaths.Add(first.FullName);
     Check(!ReplayCleanup.Eligible(first, config, data, now), "Protected file");
+    Check(ReplayCleanup.Covered(first.FullName, new[] { first.DirectoryName! }), "A protected folder covers the files inside it");
     config.ProtectedReplayPaths.Clear();
     using (var locked = new FileStream(first.FullName, FileMode.Open, FileAccess.Read, FileShare.None))
         Check(!ReplayCleanup.Eligible(first, config, data, now), "File in use");
@@ -64,6 +65,17 @@ try
         var second = files[1];
         var size = second.Length;
         Check(ReplayCleanup.DeletePermanent(second, config, data) == size && !File.Exists(second.FullName), "Eligible file is deleted");
+        // The page only sends a name: a path, or a name outside the freshly computed list, must delete nothing.
+        Check(ReplayCleanup.DeleteByName(config, data, @"..\" + files[3].Name, now) == 0, "A path is not a file name");
+        Check(ReplayCleanup.DeleteByName(config, data, files[3].FullName, now) == 0, "A full path is not a file name");
+        Check(ReplayCleanup.DeleteByName(config, data, "not-a-candidate.replay", now) == 0, "A name outside the list is refused");
+        Check(File.Exists(files[3].FullName), "Refused deletions leave the file");
+        var third = files[2];
+        var thirdSize = third.Length;
+        Check(ReplayCleanup.DeleteByName(config, data, third.Name.ToUpperInvariant(), now) == thirdSize && !File.Exists(third.FullName),
+            "A listed candidate is deleted by name");
+        Check(ReplayCleanup.NormalizeProtectedPath(@"demos\replay1.replay") == null, "A relative path is refused");
+        Check(ReplayCleanup.NormalizeProtectedPath($"{root}\\") == Path.GetFullPath(root) + Path.DirectorySeparatorChar, "An absolute path is normalized");
     }
     using (var stream = new FileStream(first.FullName, FileMode.Open, FileAccess.Write)) { stream.Position = 24; stream.WriteByte(1); }
     first.Refresh(); data.ReplayEvidence[Tracker.FileKey(first)] = new ReplayEvidence { SessionId = "session0", Sha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(first.FullName))) };

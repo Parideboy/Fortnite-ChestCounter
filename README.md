@@ -40,7 +40,9 @@ Because Fortnite only writes the replay's decryption key when the match ends, ch
 
 ## Replay cleanup
 
-Automatic cleanup is **off by default**. In the settings tab, you can enable it after acknowledging the warning. It permanently deletes eligible old analyzed replays, including replays manually saved in Fortnite; they are **not** sent to the Recycle Bin and cannot be re-analyzed or restored. Before enabling it, add any file or folder you want to keep to `ProtectedReplayPaths` in `config.json` (absolute paths).
+Automatic cleanup is **off by default**. In the settings tab, you can enable it after acknowledging the warning. It permanently deletes eligible old analyzed replays, including replays manually saved in Fortnite; they are **not** sent to the Recycle Bin and cannot be re-analyzed or restored. **Protected paths**, just below the switch, keep any file or folder out of the cleanup: type a full path, press **Protect**, and remove an entry with its ×. Protected folders cover everything inside them.
+
+The same tab has **Review replay cleanup**, which works whether automatic cleanup is on or off: it lists the replays the cleanup would delete right now (name, size, date) and the space they take. Each one has its own **Permanently delete** button with a confirmation, then the list refreshes and shows the space freed. The list is computed when you open it, never in the background, and only a replay from that list can be deleted.
 
 The newest 10 replays (or a larger number chosen in settings) and every replay from the last seven days are retained. Cleanup only considers files with successful analysis evidence tied to a persisted match, an unchanged content hash and a complete replay header. It obtains exclusive access before deleting; files in use or with uncertain evidence are kept. Replays analyzed before this feature are excluded until successfully re-analyzed. Cleanup never changes history, statistics or auxiliary files.
 

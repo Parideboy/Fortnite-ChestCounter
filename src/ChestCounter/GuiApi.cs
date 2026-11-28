@@ -80,6 +80,27 @@ partial class Program
             case "startWithFortnite": if (Bool() != config.StartWithFortnite) ToggleStartWithFortnite(); break;
             case "autoCleanupReplays": config.AutoCleanupReplays = Bool(); break;
             case "replaysToKeep": if (Int() >= 10) config.ReplaysToKeep = Int(); break;
+            // The manual review: the list is computed on request (it hashes every replay), never at each refresh.
+            case "cleanupReview": result = CleanupReview(); settingsChanged = false; break;
+            case "cleanupDelete":
+                // Only a file name, checked again against the list the cleanup would choose right now.
+                result = new { freed = ReplayCleanup.DeleteByName(config, store.LoadData(), Str(), DateTime.UtcNow) };
+                settingsChanged = false;
+                break;
+            case "protectReplayPath":
+                if (ReplayCleanup.NormalizeProtectedPath(Str()) is not { } protectedPath)
+                {
+                    result = new { error = GuiPage.Texts()["protectedInvalid"] };
+                    settingsChanged = false;
+                }
+                else if (!ReplayCleanup.Covered(protectedPath, config.ProtectedReplayPaths))
+                {
+                    config.ProtectedReplayPaths.Add(protectedPath);
+                }
+                break;
+            case "unprotectReplayPath":
+                config.ProtectedReplayPaths.RemoveAll(p => string.Equals(p, Str(), StringComparison.OrdinalIgnoreCase));
+                break;
             case "updateMode": config.UpdateMode = Str() is "auto" or "off" ? Str() : "prompt"; break;
             case "timeZone": config.TimeZone = Str(); config.ApplyTimeSettings(); break;
             case "clockFormat": config.ClockFormat = Str(); config.ApplyTimeSettings(); break;
@@ -187,6 +208,25 @@ partial class Program
             UpdateOverlay(store, config, data, tracker.LiveMatch, tracker.IsLive);
         }
         return result;
+    }
+
+    static object CleanupReview()
+    {
+        try
+        {
+            var candidates = ReplayCleanup.Candidates(config, store.LoadData(), DateTime.UtcNow);
+            return new
+            {
+                files = candidates.Select(f => new
+                {
+                    name = f.Name,
+                    size = $"{f.Length / 1048576.0:0.0} MiB",
+                    when = L.DateTimeShort(L.Shown(f.LastWriteTimeUtc)),
+                }).ToList(),
+                total = string.Format(GuiPage.Texts()["reviewTotal"], L.N(candidates.Count), $"{candidates.Sum(f => f.Length) / 1048576.0:0.0} MiB"),
+            };
+        }
+        catch (Exception ex) { return new { error = ex.Message }; }
     }
 
     static void Open(string path)

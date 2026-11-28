@@ -40,7 +40,9 @@ Comme Fortnite n'écrit la clé de déchiffrement du replay qu'à la fin de la p
 
 ## Nettoyage des replays
 
-Le nettoyage automatique est **désactivé par défaut**. Dans l’onglet des réglages, il peut être activé après confirmation de l’avertissement. Les anciens replays analysés sont supprimés définitivement, y compris ceux sauvegardés manuellement dans Fortnite : ils ne vont pas dans la corbeille et ne pourront pas être restaurés ou réanalysés. Avant l’activation, ajoute les fichiers et dossiers à conserver dans `ProtectedReplayPaths` de `config.json` (chemins complets).
+Le nettoyage automatique est **désactivé par défaut**. Dans l’onglet des réglages, il peut être activé après confirmation de l’avertissement. Les anciens replays analysés sont supprimés définitivement, y compris ceux sauvegardés manuellement dans Fortnite : ils ne vont pas dans la corbeille et ne pourront pas être restaurés ou réanalysés. Les **chemins protégés**, juste sous l’interrupteur, gardent un fichier ou un dossier hors du nettoyage : indique un chemin complet, clique sur **Protéger**, et retire une entrée avec sa croix. Un dossier protégé couvre tout ce qu’il contient.
+
+Le même onglet propose **Examiner le nettoyage des replays**, que le nettoyage automatique soit activé ou non : il liste les replays que le nettoyage supprimerait maintenant (nom, taille, date) et l’espace qu’ils occupent. Chacun a son bouton **Supprimer définitivement** avec une confirmation, puis la liste se rafraîchit et affiche l’espace libéré. La liste est calculée à l’ouverture, jamais en arrière-plan, et seul un replay de cette liste peut être supprimé.
 
 Les 10 replays les plus récents (ou davantage selon le réglage) et tous ceux des sept derniers jours sont conservés. Seuls les fichiers complets et inchangés, liés à une analyse réussie et à une partie enregistrée, peuvent être supprimés après obtention d’un accès exclusif. Les anciennes analyses sans preuve sont exclues jusqu’à leur réanalyse. L’historique, les statistiques et les fichiers auxiliaires restent intacts.
 

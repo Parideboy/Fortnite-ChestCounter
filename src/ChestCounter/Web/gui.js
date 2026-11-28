@@ -113,8 +113,37 @@ function settings(T){
     ${row(esc(T.updates),'',sel('updateMode',s.updateMode,[['prompt',T.upPrompt],['auto',T.upAuto],['off',T.upOff]]))}
     ${row(esc(T.cleanup),esc(T.cleanupHelp),`<label class="switch"><input type="checkbox" id="ac" ${s.autoCleanupReplays?'checked':''} onchange="if(this.checked&&!confirm(S.txt.cleanupConfirm)){this.checked=false;return}api('autoCleanupReplays',this.checked)"><span></span></label>`)}
     ${s.autoCleanupReplays?row(esc(T.keepReplays),'',`<input type="number" id="keep" min="10" step="1" value="${s.replaysToKeep}" style="width:80px" onchange="api('replaysToKeep',parseInt(this.value,10))">`):''}
+    <div class="row"><div style="flex:1"><div class="t">${esc(T.reviewCleanup)}</div><div class="h">${esc(T.reviewCleanupHelp)}</div><div class="actions" style="margin-top:6px"><button class="b" onclick="openReview()">${esc(T.reviewCleanup)}</button></div></div></div>
+    <div class="row"><div style="flex:1"><div class="t">${esc(T.protectedPaths)}</div><div class="h">${esc(T.protectedHelp)}</div>${protectedHtml(T)}<div class="actions" style="margin-top:6px"><input type="text" id="prot" placeholder="${esc(T.protectedPlaceholder)}" aria-label="${esc(T.protectedPlaceholder)}" onkeydown="if(event.key==='Enter')protectPath()"><button class="b" onclick="protectPath()">${esc(T.protect)}</button></div>${protectError?`<div class="h" style="color:var(--warn)">${esc(protectError)}</div>`:''}</div></div>
     <div class="row"><div style="flex:1"><div class="t">${esc(T.demos)}</div>${s.demosExists?'':`<div class="h">${esc(T.demosMissing)}</div>`}<div class="actions" style="margin-top:6px"><input type="text" id="demos" value="${esc(s.demos)}"><button class="b" onclick="api('demosFolder',$('#demos').value)">${esc(T.save)}</button></div></div></div></div>`;
   return h;
+}
+// The replays the cleanup would delete now (settings): the list is computed by the counter on request, since it
+// hashes every replay, and each deletion is asked by file name only: the counter checks it again before deleting.
+let review=null,protectError='';
+function protectedHtml(T){
+  const paths=S.settings.protectedPaths||[];
+  if(!paths.length)return `<p class="note" style="color:var(--cmuted)">${esc(T.protectedNone)}</p>`;
+  return `<ul class="mhist">${paths.map((p,i)=>`<li><span class="path" style="margin:0">${esc(p)}</span><button type="button" class="mx" title="${esc(T.unprotect)}" aria-label="${esc(T.unprotect)}" onclick="unprotect(${i})">×</button></li>`).join('')}</ul>`;
+}
+async function protectPath(){const i=$('#prot');if(!i)return;const r=await api('protectReplayPath',i.value);protectError=r&&r.error?r.error:'';render(true)}
+async function unprotect(i){const p=(S.settings.protectedPaths||[])[i];if(!p)return;await api('unprotectReplayPath',p);protectError='';render(true)}
+function reviewHtml(T){
+  if(!review)return '';
+  if(review.error)return esc(review.error);
+  const head=`<p class="note" style="color:var(--cmuted);margin-top:0">${esc(T.reviewWarning)}</p>${review.freed?`<p class="note" style="color:var(--warn)">${esc(review.freed)}</p>`:''}`;
+  if(!review.files.length)return head+`<p>${esc(T.reviewNone)}</p>`;
+  return head+`<div class="mtotal">${esc(review.total)}</div><ul class="mhist" style="max-height:340px">${review.files.map((f,i)=>`<li><b>${esc(f.size)}</b><span>${esc(f.name)}<br>${esc(f.when)}</span><button class="b danger" onclick="deleteReplay(${i})">${esc(T.deletePermanent)}</button></li>`).join('')}</ul>`;
+}
+function reviewDialog(T){$('#dlgT').textContent=T.reviewCleanup;$('#dlgX').setAttribute('aria-label',T.close);$('#dlgB').innerHTML=reviewHtml(T);if(!$('#dlg').open)$('#dlg').showModal()}
+async function openReview(){review=null;reviewDialog(S.txt);$('#dlgB').innerHTML=`<p>${esc(S.txt.analyzing)}</p>`;review=await api('cleanupReview');reviewDialog(S.txt)}
+async function deleteReplay(i){
+  const f=review&&review.files[i];if(!f)return;
+  if(!confirm(fmt(S.txt.deleteConfirm,f.name)))return;
+  const r=await api('cleanupDelete',f.name),freed=(r&&r.freed)||0;
+  review=await api('cleanupReview');
+  if(review&&review.files)review.freed=freed>0?fmt(S.txt.reviewFreed,(freed/1048576).toFixed(1)+' MiB'):S.txt.reviewFailed;
+  reviewDialog(S.txt);
 }
 // Chests added by hand (and the estimate from the Career matches): p = 's' in the settings, 'd' in the edit box.
 // The box starts empty each time: the number typed is added to what was already added, and each addition can be

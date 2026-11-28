@@ -15,7 +15,8 @@ public static class ReplayCleanup
         return files.Skip(Math.Max(10, config.ReplaysToKeep)).Where(f => Eligible(f, config, persisted, now)).ToList();
     }
 
-    private static bool Protected(string path, IEnumerable<string> paths)
+    /// <summary>True when the path is one of those paths, or inside one of them.</summary>
+    public static bool Covered(string path, IEnumerable<string> paths)
     {
         foreach (var entry in paths)
         {
@@ -31,6 +32,17 @@ public static class ReplayCleanup
         return false;
     }
 
+    /// <summary>The full form of a file or folder to protect, or null when the text is not an absolute path.</summary>
+    public static string? NormalizeProtectedPath(string path)
+    {
+        try
+        {
+            var text = path.Trim().Trim('"');
+            return Path.IsPathFullyQualified(text) ? Path.GetFullPath(text) : null;
+        }
+        catch { return null; }
+    }
+
     public static bool Eligible(FileInfo file, Config config, TrackerData persisted, DateTime now)
     {
         try
@@ -38,7 +50,7 @@ public static class ReplayCleanup
             file.Refresh();
             if (!file.Exists || file.LastWriteTimeUtc > now.AddDays(-7) ||
                 (file.Attributes & (FileAttributes.ReparsePoint | FileAttributes.ReadOnly)) != 0 ||
-                Protected(file.FullName, config.ProtectedReplayPaths)) return false;
+                Covered(file.FullName, config.ProtectedReplayPaths)) return false;
             // Do not traverse directory junctions or accept files outside the configured directory.
             var dir = new DirectoryInfo(Path.GetFullPath(config.DemosFolder));
             if (!string.Equals(file.DirectoryName, dir.FullName, StringComparison.OrdinalIgnoreCase)) return false;
@@ -72,6 +84,18 @@ public static class ReplayCleanup
 
     [StructLayout(LayoutKind.Sequential)]
     private struct FileDispositionInfo { [MarshalAs(UnmanagedType.U1)] public bool DeleteFile; }
+
+    /// <summary>
+    /// Deletes the candidate of that name, as found again in a freshly computed list: the page only ever sends a
+    /// name, never a path, so it can never reach a file the cleanup would not have chosen.
+    /// </summary>
+    public static long DeleteByName(Config config, TrackerData persisted, string name, DateTime now)
+    {
+        if (name.Length == 0 || name != Path.GetFileName(name)) return 0;
+        var candidate = Candidates(config, persisted, now)
+            .FirstOrDefault(f => string.Equals(f.Name, name, StringComparison.OrdinalIgnoreCase));
+        return candidate == null ? 0 : DeletePermanent(candidate, config, persisted);
+    }
 
     public static long DeletePermanent(FileInfo candidate, Config config, TrackerData persisted)
     {
