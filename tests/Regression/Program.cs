@@ -179,6 +179,10 @@ if (artifactIndex >= 0 && artifactIndex + 1 < args.Length)
         artifacts.SaveConfig(config); artifacts.SaveData(data);
         ReportWriter.WriteAll(artifacts, config, data);
         Assert(File.ReadAllText(artifacts.ReportPath).Contains("宝箱カウンター"), "Japanese artifact missing");
+        // The page of the graphical interface too, as a file: its styles and script must survive a refactor byte for byte.
+        var guiPage = GuiPage.Html("preview-token");
+        File.WriteAllText(Path.Combine(artifacts.Folder, "gui.html"), guiPage);
+        Assert(!guiPage.Contains("__TOKEN__") && !guiPage.Contains("__FONT__") && !guiPage.Contains("__PENCIL__"), "GUI page placeholders left");
     });
 Console.WriteLine($"{passed} passed, {failures.Count} failed");
 return failures.Count == 0 ? 0 : 1;

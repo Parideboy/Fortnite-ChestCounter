@@ -33,5 +33,10 @@
     <EmbeddedResource Include="..\..\RELEASE_NOTES.md" LogicalName="ReleaseNotes.md" />
     <!-- Treasure hunt data (weeks, prize ids, odds, Treasure Hours, notices): replaced at runtime by a newer copy from the repository. -->
     <EmbeddedResource Include="..\..\content\content.json" LogicalName="content.json" />
+    <!-- Styles and scripts of the pages: real CSS and JavaScript files, not string literals in the C# code (WebFiles reads them once). -->
+    <EmbeddedResource Include="Web\report.css" LogicalName="report.css" />
+    <EmbeddedResource Include="Web\report.js" LogicalName="report.js" />
+    <EmbeddedResource Include="Web\gui.css" LogicalName="gui.css" />
+    <EmbeddedResource Include="Web\gui.js" LogicalName="gui.js" />
   </ItemGroup>
 </Project>
