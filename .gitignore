@@ -7,3 +7,8 @@ dist-*/
 *.replay
 # debug dumps of the parser (ParseMode.Debug)
 cmds/
+
+# Local replay verification can contain player names, settings and match history.
+docs/verification/
+__pycache__/
+*.py[cod]

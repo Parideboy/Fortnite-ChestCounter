@@ -40,7 +40,7 @@ public static class GameModes
         {
             return null;
         }
-        var mode = string.IsNullOrEmpty(m.Playlist) ? L.T("mode inconnu", "unknown mode", "modo desconocido") : m.Playlist;
+        var mode = string.IsNullOrEmpty(m.Playlist) ? L.T("mode inconnu", "unknown mode", "modo desconocido", "不明なモード") : m.Playlist;
         if (m.IsCustomMatch)
         {
             return L.T($"partie personnalisée ({mode})", $"custom match ({mode})", $"partida personalizada ({mode})");

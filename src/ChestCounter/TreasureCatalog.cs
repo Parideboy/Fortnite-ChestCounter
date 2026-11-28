@@ -227,7 +227,7 @@ public static class TreasureCatalog
             }).ToList() : new List<TreasureHour>();
 
             static Dictionary<string, string> Langs(System.Text.Json.JsonElement e, int max) =>
-                e.EnumerateObject().Where(t => t.Name is "fr" or "en" or "es").ToDictionary(t => t.Name, t => Text(t.Value, max));
+                e.EnumerateObject().Where(t => t.Name is "fr" or "en" or "es" or "ja").ToDictionary(t => t.Name, t => Text(t.Value, max));
             static Version? Ver(System.Text.Json.JsonElement n, string name) =>
                 n.TryGetProperty(name, out var v) ? (Version.TryParse(v.GetString(), out var x) ? x : throw new InvalidDataException(name)) : null;
             var notices = root.TryGetProperty("notices", out var nt) ? nt.EnumerateArray().Take(10).Select(n => new Notice(

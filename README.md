@@ -1,6 +1,6 @@
 <div align="center">
 
-**English** · [Français](README.fr.md) · [Español](README.es.md)
+**English** · [Français](README.fr.md) · [Español](README.es.md) · [日本語](README.ja.md)
 
 <img src="docs/icon.png" alt="" width="88">
 
@@ -61,6 +61,7 @@ After each cleanup the activity log reports the space freed.
 3. Run `ChestCounter.exe`.
    > Windows Smart App Control may still block an unsigned executable. A matching checksum confirms that your file matches the release.
 4. The counter's window opens. No questions to answer: the **Welcome** card sets the three things that matter (they stay in **Settings**), and the replays already on your PC are counted right away.
+   For Japanese, choose **日本語** in **Settings** or run `ChestCounter.exe --lang ja`.
 
 <p align="center"><img src="docs/welcome-en.png" alt="First launch: the welcome card" width="820"></p>
 
@@ -206,7 +207,7 @@ To start over, delete this folder (or keep `data.json` to keep your history). If
 ## Command line options
 
 ```
-ChestCounter.exe --lang <fr|en|es>   change the language
+ChestCounter.exe --lang <fr|en|es|ja> change the language
 ChestCounter.exe --demos <folder>    another replays folder
 ChestCounter.exe --data <folder>     another data folder
 ChestCounter.exe --once              analyze the finished replays, then quit (writes into the terminal)

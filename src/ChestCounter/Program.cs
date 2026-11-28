@@ -26,11 +26,11 @@ AppDomain.CurrentDomain.UnhandledException += (_, e) =>
     ErrorLog.Write("Crash", e.ExceptionObject);
     Console.ForegroundColor = ConsoleColor.Red;
     Console.WriteLine();
-    Console.WriteLine(L.T("Erreur inattendue : ", "Unexpected error: ", "Error inesperado: ") + e.ExceptionObject);
+    Console.WriteLine(L.T("Erreur inattendue : ", "Unexpected error: ", "Error inesperado: ", "予期しないエラー: ") + e.ExceptionObject);
     Console.ResetColor();
     if (!Console.IsInputRedirected)
     {
-        Console.WriteLine(L.T("Appuie sur une touche pour fermer.", "Press any key to close.", "Pulsa una tecla para cerrar."));
+        Console.WriteLine(L.T("Appuie sur une touche pour fermer.", "Press any key to close.", "Pulsa una tecla para cerrar.", "何かキーを押すと閉じます。"));
         try { Console.ReadKey(intercept: true); } catch { }
     }
 };
@@ -63,7 +63,7 @@ for (var i = 0; i < args.Length; i++)
                 Compteur de coffres Fortnite
 
                 Options :
-                  --lang <fr|en|es>   langue de l'outil (français, anglais ou espagnol)
+                  --lang <fr|en|es|ja>   langue de l'outil (français, anglais, espagnol ou japonais)
                   --demos <dossier>   dossier des replays (par défaut %LOCALAPPDATA%\FortniteGame\Saved\Demos)
                   --data <dossier>    dossier des données (par défaut %APPDATA%\ChestCounter)
                   --once              analyse les replays terminés puis quitte
@@ -73,7 +73,7 @@ for (var i = 0; i < args.Length; i++)
                 Fortnite Chest Counter
 
                 Options:
-                  --lang <fr|en|es>   language of the tool (French, English or Spanish)
+                  --lang <fr|en|es|ja>   language of the tool (French, English, Spanish or Japanese)
                   --demos <folder>    replays folder (default %LOCALAPPDATA%\FortniteGame\Saved\Demos)
                   --data <folder>     data folder (default %APPDATA%\ChestCounter)
                   --once              analyze the finished replays, then quit
@@ -83,12 +83,22 @@ for (var i = 0; i < args.Length; i++)
                 Contador de cofres de Fortnite
 
                 Opciones:
-                  --lang <fr|en|es>   idioma de la herramienta (francés, inglés o español)
+                  --lang <fr|en|es|ja>   idioma de la herramienta (francés, inglés, español o japonés)
                   --demos <carpeta>   carpeta de repeticiones (por defecto %LOCALAPPDATA%\FortniteGame\Saved\Demos)
                   --data <carpeta>    carpeta de datos (por defecto %APPDATA%\ChestCounter)
                   --once              analiza las repeticiones terminadas y sale
                   --reset-config      vuelve a hacer las preguntas de configuración
                   --overlay-preview <archivo.png>   guarda vistas previas del overlay y sale
+                """, """
+                Fortnite 宝箱カウンター
+
+                オプション:
+                  --lang <fr|en|es|ja>   使用言語（フランス語、英語、スペイン語、日本語）
+                  --demos <folder>    リプレイフォルダー（既定: %LOCALAPPDATA%\FortniteGame\Saved\Demos）
+                  --data <folder>     データフォルダー（既定: %APPDATA%\ChestCounter）
+                  --once              終了済みのリプレイを解析して終了
+                  --reset-config      初期設定をやり直す
+                  --overlay-preview <file.png>   オーバーレイのプレビューを保存して終了
                 """));
             return 0;
     }
@@ -147,7 +157,7 @@ if (L.Normalize(config.Language) == null)
 }
 L.Set(config.Language);
 config.ApplyTimeSettings();
-var appName = L.T("Compteur de coffres Fortnite", "Fortnite Chest Counter", "Contador de cofres de Fortnite");
+var appName = L.T("Compteur de coffres Fortnite", "Fortnite Chest Counter", "Contador de cofres de Fortnite", "Fortnite 宝箱カウンター");
 
 if (demosArg != null) config.DemosFolder = demosArg;
 var defaultDemos = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FortniteGame", "Saved", "Demos");
@@ -182,7 +192,7 @@ if (previewPath != null)
             Thread.Sleep(600);
             var name = Path.GetFileNameWithoutExtension(previewPath) + (style == "classic" ? "" : "-" + style) + suffix + ".png";
             var file = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(previewPath)) ?? ".", name);
-            Console.WriteLine(NativeOverlay.Snapshot(file) ? L.T($"Aperçu : {file}", $"Preview: {file}", $"Vista previa: {file}") : L.T($"Échec de la capture : {file}", $"Capture failed: {file}", $"Error de captura: {file}"));
+            Console.WriteLine(NativeOverlay.Snapshot(file) ? L.T($"Aperçu : {file}", $"Preview: {file}", $"Vista previa: {file}", $"プレビュー: {file}") : L.T($"Échec de la capture : {file}", $"Capture failed: {file}", $"Error de captura: {file}", $"画像の保存に失敗しました: {file}"));
         }
     }
     return 0;
@@ -213,7 +223,7 @@ if (once)
     tracker.Scan(ignoreQuietPeriod: true);
     ReportWriter.WriteAll(store, config, data);
     tracker.PrintSummary();
-    Console.WriteLine(L.T($"  Rapport : {store.ReportPath}", $"  Report: {store.ReportPath}", $"  Informe: {store.ReportPath}"));
+    Console.WriteLine(L.T($"  Rapport : {store.ReportPath}", $"  Report: {store.ReportPath}", $"  Informe: {store.ReportPath}", $"  レポート: {store.ReportPath}"));
     return 0;
 }
 
@@ -258,7 +268,7 @@ if (reanalyzing)
     Console.ForegroundColor = ConsoleColor.Cyan;
     Console.WriteLine(L.T("Nouvelle version de l'analyse : les replays encore présents vont être réanalysés (sans doublon).",
         "New analysis version: the replays still on disk will be analyzed again (no duplicates).",
-        "Nueva versión del análisis: las repeticiones del disco se analizarán de nuevo (sin duplicados)."));
+        "Nueva versión del análisis: las repeticiones del disco se analizarán de nuevo (sin duplicados).", "解析機能が更新されました。保存されているリプレイを再解析します（重複集計はしません）。"));
     Console.ResetColor();
 }
 
@@ -279,7 +289,7 @@ if (OperatingSystem.IsWindows())
         Console.ForegroundColor = ConsoleColor.Yellow;
         Console.WriteLine(L.T("L'ancienne version (ChestTracker.exe) est encore ouverte : ferme-la, sinon les deux comptent en même temps.",
             "The old version (ChestTracker.exe) is still open: close it, otherwise both count at the same time.",
-            "La versión antigua (ChestTracker.exe) sigue abierta: ciérrala, si no las dos cuentan a la vez."));
+            "La versión antigua (ChestTracker.exe) sigue abierta: ciérrala, si no las dos cuentan a la vez.", "旧バージョン（ChestTracker.exe）がまだ起動しています。同時に集計されるため、旧バージョンを閉じてください。"));
         Console.ResetColor();
         foreach (var p in oldTool) p.Dispose();
     }
@@ -292,10 +302,10 @@ if (!tracker.ReplayFiles().Any())
     Console.WriteLine(Directory.Exists(config.DemosFolder)
         ? L.T("Aucun replay pour l'instant : c'est normal si tu n'as pas encore joué depuis que les replays sont activés.",
               "No replay yet: that is expected if you have not played since replays were turned on.",
-              "Aún no hay repeticiones: es normal si no has jugado desde que activaste las repeticiones.")
+              "Aún no hay repeticiones: es normal si no has jugado desde que activaste las repeticiones.", "リプレイがまだありません。リプレイを有効にしてから一度もプレイしていない場合は正常です。")
         : L.T("Le dossier des replays n'existe pas encore : Fortnite le crée à la première partie enregistrée.",
               "The replays folder does not exist yet: Fortnite creates it with the first recorded match.",
-              "La carpeta de repeticiones aún no existe: Fortnite la crea con la primera partida grabada."));
+              "La carpeta de repeticiones aún no existe: Fortnite la crea con la primera partida grabada.", "リプレイフォルダーがまだありません。Fortniteで初めて試合を録画すると作成されます。"));
     Console.WriteLine(L.T("Vérifie dans Fortnite : Paramètres → Jeu → Rediffusions → Enregistrer les rediffusions.",
         "Check in Fortnite: Settings → Game → Replays → Record Replays.",
         "Compruébalo en Fortnite: Ajustes → Juego → Repeticiones → Grabar repeticiones."));
@@ -449,7 +459,7 @@ while (!quit)
         }
         catch (Exception ex)
         {
-            Console.WriteLine(L.T($"Erreur pendant la surveillance : {ex.Message}", $"Error while watching: {ex.Message}", $"Error durante la vigilancia: {ex.Message}"));
+            Console.WriteLine(L.T($"Erreur pendant la surveillance : {ex.Message}", $"Error while watching: {ex.Message}", $"Error durante la vigilancia: {ex.Message}", $"監視中にエラーが発生しました: {ex.Message}"));
         }
         // A replay being written: check again soon. Otherwise only a safety scan once a minute.
         nextScan = DateTime.UtcNow.AddSeconds(tracker.IsFinishing ? 2 : tracker.HasPending ? 15 : (watcher != null && !auto ? 60 : 10));
@@ -680,15 +690,15 @@ string? UninstallNow(bool deleteData)
 // Manual check: asks GitHub now (a version may have come out since the counter was opened).
 void CheckForUpdate()
 {
-    Console.WriteLine(L.T("Recherche d'une nouvelle version sur GitHub…", "Checking GitHub for a new version…", "Buscando una nueva versión en GitHub…"));
+    Console.WriteLine(L.T("Recherche d'une nouvelle version sur GitHub…", "Checking GitHub for a new version…", "Buscando una nueva versión en GitHub…", "GitHubで新しいバージョンを確認しています…"));
     var (found, reached) = Updater.CheckDetailedAsync().GetAwaiter().GetResult();
     if (found == null)
     {
         Console.WriteLine(reached
-            ? L.T($"Tu as déjà la dernière version ({AppInfo.VersionText}).", $"You already have the latest version ({AppInfo.VersionText}).", $"Ya tienes la última versión ({AppInfo.VersionText}).")
+            ? L.T($"Tu as déjà la dernière version ({AppInfo.VersionText}).", $"You already have the latest version ({AppInfo.VersionText}).", $"Ya tienes la última versión ({AppInfo.VersionText}).", $"既に最新バージョン（{AppInfo.VersionText}）を使用しています。")
             : L.T("GitHub est injoignable pour l'instant (pas de connexion ?) : réessaie plus tard.",
                 "GitHub cannot be reached right now (no connection?): try again later.",
-                "No se puede acceder a GitHub ahora mismo (¿sin conexión?): inténtalo más tarde."));
+                "No se puede acceder a GitHub ahora mismo (¿sin conexión?): inténtalo más tarde.", "現在GitHubに接続できません。ネットワーク接続を確認し、後でもう一度お試しください。"));
         return;
     }
     Volatile.Write(ref update, found);
@@ -698,19 +708,19 @@ void CheckForUpdate()
 void InstallUpdate(UpdateInfo u)
 {
     Console.ForegroundColor = ConsoleColor.Cyan;
-    Console.WriteLine(L.T($"Téléchargement de la version {u.Version.ToString(3)}…", $"Downloading version {u.Version.ToString(3)}…", $"Descargando la versión {u.Version.ToString(3)}…"));
+    Console.WriteLine(L.T($"Téléchargement de la version {u.Version.ToString(3)}…", $"Downloading version {u.Version.ToString(3)}…", $"Descargando la versión {u.Version.ToString(3)}…", $"バージョン {u.Version.ToString(3)} をダウンロードしています…"));
     Console.ResetColor();
     var error = Updater.Install(u);
     if (error != null)
     {
         Console.ForegroundColor = ConsoleColor.Red;
-        Console.WriteLine(L.T($"Mise à jour impossible : {error}", $"Update failed: {error}", $"No se pudo actualizar: {error}"));
+        Console.WriteLine(L.T($"Mise à jour impossible : {error}", $"Update failed: {error}", $"No se pudo actualizar: {error}", $"更新に失敗しました: {error}"));
         Console.ResetColor();
-        Console.WriteLine(L.T($"Tu peux la télécharger à la main : {u.PageUrl}", $"You can download it manually: {u.PageUrl}", $"Puedes descargarla a mano: {u.PageUrl}"));
+        Console.WriteLine(L.T($"Tu peux la télécharger à la main : {u.PageUrl}", $"You can download it manually: {u.PageUrl}", $"Puedes descargarla a mano: {u.PageUrl}", $"手動でもダウンロードできます: {u.PageUrl}"));
         return;
     }
     Console.ForegroundColor = ConsoleColor.Green;
-    Console.WriteLine(L.T("Mise à jour installée : redémarrage du compteur…", "Update installed: restarting the counter…", "Actualización instalada: reiniciando el contador…"));
+    Console.WriteLine(L.T("Mise à jour installée : redémarrage du compteur…", "Update installed: restarting the counter…", "Actualización instalada: reiniciando el contador…", "更新をインストールしました。カウンターを再起動しています…"));
     Console.ResetColor();
     restart = true;
     quit = true;
@@ -854,7 +864,7 @@ object BuildGuiState()
         kind = "live";
         text = tracker.LiveMatch is { } live
             ? L.T($"Partie en cours : {L.Count(live.ChestsOpened, "coffre", "chest", "cofre")}", $"Match in progress: {L.Count(live.ChestsOpened, "coffre", "chest", "cofre")}", $"Partida en curso: {L.Count(live.ChestsOpened, "coffre", "chest", "cofre")}")
-            : L.T("Partie en cours", "Match in progress", "Partida en curso");
+            : L.T("Partie en cours", "Match in progress", "Partida en curso", "試合中");
     }
     else if (tracker.IsFinishing || tracker.HasPending || ReportWriter.Progress != null)
     {
@@ -1034,7 +1044,7 @@ object? RunGuiAction(string name, System.Text.Json.JsonElement value)
             {
                 config.Language = code;
                 L.Set(code);
-                appName = L.T("Compteur de coffres Fortnite", "Fortnite Chest Counter", "Contador de cofres de Fortnite");
+                appName = L.T("Compteur de coffres Fortnite", "Fortnite Chest Counter", "Contador de cofres de Fortnite", "Fortnite 宝箱カウンター");
             }
             break;
         case "profile": if (Profiles.List(data).Any(p => p.Key == Str())) config.Profile = Str(); break;
