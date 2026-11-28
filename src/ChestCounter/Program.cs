@@ -959,6 +959,8 @@ object BuildGuiState()
             windowsClock = L.WindowsClock24 ? "24" : "12",
             demos = config.DemosFolder,
             demosExists = Directory.Exists(config.DemosFolder),
+            autoCleanupReplays = config.AutoCleanupReplays,
+            replaysToKeep = Math.Max(10, config.ReplaysToKeep),
         },
         paths = new { data = store.Folder, overlay = Path.GetFullPath(store.OverlayPath), errorLog = File.Exists(store.ErrorLogPath) ? store.ErrorLogPath : null },
         canUninstall = OperatingSystem.IsWindows() && AppInfo.ExePath != null,
@@ -1041,6 +1043,8 @@ object? RunGuiAction(string name, System.Text.Json.JsonElement value)
             if (OperatingSystem.IsWindows()) GuiWindow.MinimizeToTray = config.MinimizeToTray;
             break;
         case "startWithFortnite": if (Bool() != config.StartWithFortnite) ToggleStartWithFortnite(); break;
+        case "autoCleanupReplays": config.AutoCleanupReplays = Bool(); break;
+        case "replaysToKeep": if (Int() >= 10) config.ReplaysToKeep = Int(); break;
         case "updateMode": config.UpdateMode = Str() is "auto" or "off" ? Str() : "prompt"; break;
         case "timeZone": config.TimeZone = Str(); config.ApplyTimeSettings(); break;
         case "clockFormat": config.ClockFormat = Str(); config.ApplyTimeSettings(); break;

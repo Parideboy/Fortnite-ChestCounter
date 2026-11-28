@@ -24,9 +24,9 @@ Chest Counter lee las repeticiones que Fortnite guarda después de cada partida 
 
 ## Cómo funciona (y por qué es seguro)
 
-Fortnite puede grabar un **archivo de repetición** de cada partida en tu PC. Chest Counter lee esos archivos cuando termina la partida, y nada más.
+Fortnite puede grabar un **archivo de repetición** de cada partida en tu PC. Chest Counter lee esos archivos cuando termina la partida.
 
-- ✅ **Solo lee las repeticiones**: los archivos `.replay` que Fortnite escribe en `%LOCALAPPDATA%\FortniteGame\Saved\Demos`. Se abren en solo lectura y nunca se modifican.
+- ✅ **Solo lee las repeticiones**: los archivos `.replay` que Fortnite escribe en `%LOCALAPPDATA%\FortniteGame\Saved\Demos`. Se abren en solo lectura para el análisis (solo la limpieza opcional de repeticiones, desactivada por defecto, puede eliminarlas).
 - ✅ **Ninguna modificación del juego**: no se toca nada en la carpeta de instalación de Fortnite, no se añade ni cambia ningún archivo.
 - ✅ **Ningún acceso a la memoria del juego**: la herramienta nunca lee, escribe ni inyecta nada en el proceso de Fortnite. No interactúa en absoluto con el juego en marcha.
 - ✅ **No se envía ningún dato**: sin inicio de sesión, sin acceso a tu cuenta de Epic, sin telemetría. Solo se conecta a GitHub, para descargar: los datos de la búsqueda del tesoro (semanas, probabilidades, horas del tesoro, unos pocos kilobytes en cada inicio), las imágenes de la colección de tesoros (una sola vez) y, salvo que lo desactives, una nueva versión de la herramienta. No se envía nada.
@@ -38,7 +38,15 @@ Fortnite puede grabar un **archivo de repetición** de cada partida en tu PC. Ch
 
 Como Fortnite solo escribe la clave de descifrado de la repetición al terminar la partida, los cofres se cuentan **unos segundos después de cada partida**, no durante. Mientras juegas, un **punto rojo** junto al total del overlay indica que hay una partida en curso.
 
-## Para empezar
+## Limpieza de repeticiones
+
+La limpieza automática está **desactivada por defecto**. Puedes activarla en la pestaña de ajustes tras aceptar el aviso. Elimina permanentemente las repeticiones antiguas analizadas, incluidas las guardadas manualmente en Fortnite: no pasan por la Papelera y no podrán restaurarse ni volver a analizarse. Antes de activarla, añade los archivos y carpetas que quieras conservar a `ProtectedReplayPaths` en `config.json` (rutas completas).
+
+Se conservan las 10 repeticiones más recientes (o más, según el ajuste) y todas las de los últimos siete días. Solo se pueden eliminar archivos completos y sin cambios, vinculados a una prueba de análisis correcto y a una partida guardada, tras obtener acceso exclusivo. Los análisis antiguos sin pruebas quedan excluidos hasta volver a analizarse. El historial, las estadísticas y los archivos auxiliares permanecen intactos.
+
+Tras cada limpieza, el registro de actividad muestra el espacio liberado.
+
+## Primeros pasos
 
 1. Descarga **[`ChestCounter.exe`](../../releases/latest)**. Este único archivo es todo lo que necesitas.
 

@@ -24,10 +24,10 @@ Chest Counter reads the replays Fortnite saves after each match and keeps a runn
 
 ## How it works (and why it is safe)
 
-Fortnite can record a **replay file** of every match on your PC. Chest Counter reads these files once the match is over, and nothing else.
+Fortnite can record a **replay file** of every match on your PC. Chest Counter reads these files once the match is over.
 
-- ✅ **Only reads replay files**: the `.replay` files Fortnite writes to `%LOCALAPPDATA%\FortniteGame\Saved\Demos`. They are opened read-only and never modified.
-- ✅ **No game modification**: nothing in the Fortnite install folder is touched, no file is added or changed.
+- ✅ **Only reads replay files**: the `.replay` files Fortnite writes to `%LOCALAPPDATA%\FortniteGame\Saved\Demos`. They are opened read-only for analysis.
+- ✅ **No game modification**: nothing in the Fortnite installation folder is touched, no file is added or patched.
 - ✅ **No access to the game's memory**: the tool never reads, writes or injects anything into the Fortnite process. It does not interact with the running game at all.
 - ✅ **No data sent**: no login, no access to your Epic account, no telemetry. It only goes online to GitHub, to download: the treasure hunt data (weeks, odds, Treasure Hours, a few kilobytes at each start), the pictures of the treasure collection (once) and, unless you turn it off, a new version of the tool. Nothing is sent.
 - ✅ **Nothing opened to the network**: the window shows a page that the counter serves to your PC only (`127.0.0.1`, with a random key).
@@ -37,6 +37,14 @@ Fortnite can record a **replay file** of every match on your PC. Chest Counter r
 > **Replays must be turned on in Fortnite**: *Settings → Game → Replays → Record Replays: **On***. Without replays, the tool has nothing to read.
 
 Because Fortnite only writes the replay's decryption key when the match ends, chests are counted **a few seconds after each match**, not during it. While you play, a **red dot** next to the overlay's total shows that a match is in progress.
+
+## Replay cleanup
+
+Automatic cleanup is **off by default**. In the settings tab, you can enable it after acknowledging the warning. It permanently deletes eligible old analyzed replays, including replays manually saved in Fortnite; they are **not** sent to the Recycle Bin and cannot be re-analyzed or restored. Before enabling it, add any file or folder you want to keep to `ProtectedReplayPaths` in `config.json` (absolute paths).
+
+The newest 10 replays (or a larger number chosen in settings) and every replay from the last seven days are retained. Cleanup only considers files with successful analysis evidence tied to a persisted match, an unchanged content hash and a complete replay header. It obtains exclusive access before deleting; files in use or with uncertain evidence are kept. Replays analyzed before this feature are excluded until successfully re-analyzed. Cleanup never changes history, statistics or auxiliary files.
+
+After each cleanup the activity log reports the space freed.
 
 ## Getting started
 

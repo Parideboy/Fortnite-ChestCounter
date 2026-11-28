@@ -100,6 +100,14 @@ public static class GuiPage
         ["demos"] = L.T("Dossier des replays", "Replays folder", "Carpeta de repeticiones"),
         ["demosMissing"] = L.T("Introuvable : Fortnite le crée à la première partie enregistrée.", "Not found: Fortnite creates it with the first recorded match.", "No encontrada: Fortnite la crea con la primera partida grabada."),
         ["save"] = L.T("Enregistrer", "Save", "Guardar"),
+        ["cleanup"] = L.T("Nettoyage automatique des replays", "Automatic replay cleanup", "Limpieza automática de repeticiones"),
+        ["cleanupHelp"] = L.T("Supprime définitivement les anciens replays analysés (sans corbeille). Les chemins protégés (ProtectedReplayPaths dans config.json), les replays les plus récents et ceux des 7 derniers jours sont conservés.",
+            "Permanently deletes old analyzed replays (no Recycle Bin). Protected paths (ProtectedReplayPaths in config.json), the newest replays and those from the last 7 days are kept.",
+            "Elimina permanentemente las repeticiones antiguas analizadas (sin Papelera). Se conservan las rutas protegidas (ProtectedReplayPaths en config.json), las más recientes y las de los últimos 7 días."),
+        ["cleanupConfirm"] = L.T("Activer le nettoyage ? Les anciens replays analysés, y compris ceux sauvegardés manuellement, seront supprimés définitivement et ne pourront plus être réanalysés.",
+            "Enable cleanup? Old analyzed replays, including manually saved ones, will be permanently deleted and cannot be re-analyzed.",
+            "¿Activar la limpieza? Las repeticiones antiguas analizadas, incluidas las guardadas manualmente, se eliminarán permanentemente y no podrán volver a analizarse."),
+        ["keepReplays"] = L.T("Replays récents conservés (minimum 10)", "Recent replays to keep (minimum 10)", "Repeticiones recientes a conservar (mínimo 10)"),
         ["editChests"] = L.T("Modifier mon nombre de coffres", "Edit my number of chests", "Modificar mi número de cofres"),
         ["close"] = L.T("Fermer", "Close", "Cerrar"),
         ["manual"] = L.T("Coffres ajoutés à la main", "Chests added by hand", "Cofres añadidos a mano"),
@@ -365,6 +373,8 @@ public static class GuiPage
             ${s.windowed?row(esc(T.tray),esc(T.trayHelp),sw('tr',s.minimizeToTray,'minimizeToTray')):''}
             ${s.canStartWithFortnite?row(esc(T.withFortnite),esc(T.withFortniteHelp),sw('wf',s.startWithFortnite,'startWithFortnite')):''}
             ${row(esc(T.updates),'',sel('updateMode',s.updateMode,[['prompt',T.upPrompt],['auto',T.upAuto],['off',T.upOff]]))}
+            ${row(esc(T.cleanup),esc(T.cleanupHelp),`<label class="switch"><input type="checkbox" id="ac" ${s.autoCleanupReplays?'checked':''} onchange="if(this.checked&&!confirm(S.txt.cleanupConfirm)){this.checked=false;return}api('autoCleanupReplays',this.checked)"><span></span></label>`)}
+            ${s.autoCleanupReplays?row(esc(T.keepReplays),'',`<input type="number" id="keep" min="10" step="1" value="${s.replaysToKeep}" style="width:80px" onchange="api('replaysToKeep',parseInt(this.value,10))">`):''}
             <div class="row"><div style="flex:1"><div class="t">${esc(T.demos)}</div>${s.demosExists?'':`<div class="h">${esc(T.demosMissing)}</div>`}<div class="actions" style="margin-top:6px"><input type="text" id="demos" value="${esc(s.demos)}"><button class="b" onclick="api('demosFolder',$('#demos').value)">${esc(T.save)}</button></div></div></div></div>`;
           return h;
         }

@@ -220,6 +220,15 @@ public sealed class Config
 
     /// <summary>Show the treasures found by teammates in the report (estimate). Off by default.</summary>
     public bool ShowTeamTreasuresInReport { get; set; }
+
+    /// <summary>Automatically delete eligible old replays after analysis. Off by default.</summary>
+    public bool AutoCleanupReplays { get; set; }
+
+    /// <summary>Minimum number of newest replay files to keep.</summary>
+    public int ReplaysToKeep { get; set; } = 10;
+
+    /// <summary>Absolute paths protected from replay cleanup.</summary>
+    public List<string> ProtectedReplayPaths { get; set; } = new();
 }
 
 public sealed class TrackerData
@@ -267,6 +276,15 @@ public sealed class TrackerData
 
     /// <summary>The squad total: the player's total + the chests of every teammate.</summary>
     [JsonIgnore] public int SquadChests => TotalChests + TeamChests;
+
+    /// <summary>Evidence recorded only after successful analysis and persistence of a match.</summary>
+    public Dictionary<string, ReplayEvidence> ReplayEvidence { get; set; } = new();
+}
+
+public sealed class ReplayEvidence
+{
+    public string SessionId { get; set; } = "";
+    public string Sha256 { get; set; } = "";
 }
 
 /// <summary>Reads/writes JSON files atomically in the data folder.</summary>

@@ -26,7 +26,7 @@ Le compteur de coffres lit les replays (« rediffusions ») que Fortnite enregis
 
 Fortnite peut enregistrer un **fichier replay** de chaque partie sur ton PC. Le compteur lit ces fichiers une fois la partie terminée, et rien d'autre.
 
-- ✅ **Lit uniquement les replays** : les fichiers `.replay` que Fortnite écrit dans `%LOCALAPPDATA%\FortniteGame\Saved\Demos`. Ils sont ouverts en lecture seule, jamais modifiés.
+- ✅ **Lit uniquement les replays** : les fichiers `.replay` que Fortnite écrit dans `%LOCALAPPDATA%\FortniteGame\Saved\Demos`. Ils sont ouverts en lecture seule pour l’analyse (seul le nettoyage optionnel des replays, désactivé par défaut, peut en supprimer).
 - ✅ **Aucune modification du jeu** : rien n'est touché dans le dossier d'installation de Fortnite, aucun fichier n'est ajouté ni changé.
 - ✅ **Aucun accès à la mémoire du jeu** : l'outil ne lit, n'écrit et n'injecte jamais rien dans le processus Fortnite. Il n'interagit pas du tout avec le jeu en cours.
 - ✅ **Aucune donnée envoyée** : pas de connexion, pas d'accès à ton compte Epic, pas de télémétrie. Il ne se connecte qu'à GitHub, pour télécharger : les données de la chasse au trésor (semaines, cotes, heures du trésor, quelques kilo-octets à chaque démarrage), les images de la collection de trésors (une seule fois) et, sauf si tu le désactives, une nouvelle version de l'outil. Rien n'est envoyé.
@@ -37,6 +37,14 @@ Fortnite peut enregistrer un **fichier replay** de chaque partie sur ton PC. Le 
 > **Les rediffusions doivent être activées dans Fortnite** : *Paramètres → Jeu → Rediffusions → Enregistrer les rediffusions : **Activé***. Sans replays, l'outil n'a rien à lire.
 
 Comme Fortnite n'écrit la clé de déchiffrement du replay qu'à la fin de la partie, les coffres sont comptés **quelques secondes après chaque partie**, pas pendant. Pendant que tu joues, un **point rouge** à côté du total de l'overlay indique qu'une partie est en cours.
+
+## Nettoyage des replays
+
+Le nettoyage automatique est **désactivé par défaut**. Dans l’onglet des réglages, il peut être activé après confirmation de l’avertissement. Les anciens replays analysés sont supprimés définitivement, y compris ceux sauvegardés manuellement dans Fortnite : ils ne vont pas dans la corbeille et ne pourront pas être restaurés ou réanalysés. Avant l’activation, ajoute les fichiers et dossiers à conserver dans `ProtectedReplayPaths` de `config.json` (chemins complets).
+
+Les 10 replays les plus récents (ou davantage selon le réglage) et tous ceux des sept derniers jours sont conservés. Seuls les fichiers complets et inchangés, liés à une analyse réussie et à une partie enregistrée, peuvent être supprimés après obtention d’un accès exclusif. Les anciennes analyses sans preuve sont exclues jusqu’à leur réanalyse. L’historique, les statistiques et les fichiers auxiliaires restent intacts.
+
+Après chaque nettoyage, le journal d’activité affiche l’espace libéré.
 
 ## Démarrer
 
