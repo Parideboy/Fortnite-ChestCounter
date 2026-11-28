@@ -12,3 +12,6 @@ cmds/
 docs/verification/
 __pycache__/
 *.py[cod]
+
+# Analyzer snapshot of the private replays of the developer (tests/ReplaySnapshot).
+chestcounter-snapshot.json

@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/lib/">
+    <Project Path="lib/FortniteReplayReader/FortniteReplayReader.csproj" />
+    <Project Path="lib/OozSharp/OozSharp.csproj" />
+    <Project Path="lib/Unreal.Core/Unreal.Core.csproj" />
+    <Project Path="lib/Unreal.Encryption/Unreal.Encryption.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/ChestCounter/ChestCounter.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Regression/Regression.csproj" />
+    <Project Path="tests/ReplayCleanupTests/ReplayCleanupTests.csproj" />
+    <Project Path="tests/ReplaySnapshot/ReplaySnapshot.csproj" />
+  </Folder>
+</Solution>
