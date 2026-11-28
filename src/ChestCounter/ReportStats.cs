@@ -30,6 +30,9 @@ public static partial class ReportStats
     {
         ("records", Records),
         ("modes", Modes),
+        ("vehicles", Vehicles),
+        ("containers", Containers),
+        ("squad", Squad),
     };
 
     /// <summary>The filter choices a variant is written for (the "All" chip is the default, visible content).</summary>
