@@ -280,13 +280,13 @@ public static class TreasureCatalog
 
     public static string KindName(string kind) => kind switch
     {
-        GoldOutfit => L.T("Tenue en or", "Gold Outfit", "Traje de oro"),
-        PirateShop => L.T("Accès à la boutique pirate", "Pirate Shop Access", "Acceso a la tienda pirata"),
-        VehicleDecal => L.T("Véhicule et autocollant", "Vehicle & Decal", "Vehículo y adhesivo"),
-        PickaxeOrBackBling => L.T("Pioche ou sac à dos", "Pickaxe or Back Bling", "Pico o mochila"),
-        JamTrack => L.T("Piste musicale", "Jam Track", "Pista musical"),
-        LoadingScreen => L.T("Écran de chargement", "Loading Screen", "Pantalla de carga"),
-        _ => L.T("Gizmo (n'importe lequel)", "Gizmo (any)", "Artilugio (cualquiera)"),
+        GoldOutfit => L.S("treasure.gold_outfit"),
+        PirateShop => L.S("treasure.pirate_shop_access"),
+        VehicleDecal => L.S("treasure.vehicle_decal"),
+        PickaxeOrBackBling => L.S("treasure.pickaxe_or_back_bling"),
+        JamTrack => L.S("treasure.jam_track"),
+        LoadingScreen => L.S("treasure.loading_screen"),
+        _ => L.S("treasure.gizmo_any"),
     };
 
     /// <summary>

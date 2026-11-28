@@ -19,7 +19,7 @@ public static class OverlayAppearance
 public static class OverlayModel
 {
     /// <summary>Caption of the right counter between two matches (also used to keep the overlay width stable).</summary>
-    public static string LastMatchCaption => L.T("dernière partie", "last match", "última partida", "前の試合");
+    public static string LastMatchCaption => L.S("overlay.last_match");
 
     /// <param name="live">Figures of the match in progress, when the replay could be read (null otherwise).</param>
     /// <param name="inProgress">A match is being recorded (even if its figures are not readable yet).</param>
@@ -41,35 +41,35 @@ public static class OverlayModel
         {
             var avg = (double)session.Sum(m => m.ChestsOpened) / session.Count;
             var avgText = Math.Round(avg, MidpointRounding.AwayFromZero).ToString("0", L.Culture);
-            sessionDetail = $"{L.Count(session.Count, "partie", "parties", "match", "matches", "partida", "partidas", "試合")} · {L.T("moy.", "avg.", "media", "平均")} {avgText}";
+            sessionDetail = $"{L.C(session.Count, "overlay.match")} · {L.S("overlay.avg")} {avgText}";
         }
-        rows.Add(new OverlayRow(L.T("Session", "Session", "Sesión", "今回の起動"), L.Count(session.Sum(m => m.ChestsOpened) + liveChests, "coffre", "chest", "cofre", "宝箱"), Detail: sessionDetail));
+        rows.Add(new OverlayRow(L.S("overlay.session"), L.C(session.Sum(m => m.ChestsOpened) + liveChests, "overlay.chest_2"), Detail: sessionDetail));
 
         var last = d.Matches.OrderByDescending(m => m.MatchStartUtc ?? m.AnalyzedAtUtc).FirstOrDefault();
         if (last != null)
         {
-            rows.Add(new OverlayRow(L.T("Dernière", "Last", "Última", "前の試合"), L.Count(last.ChestsOpened, "coffre", "chest", "cofre", "宝箱")));
+            rows.Add(new OverlayRow(L.S("overlay.last"), L.C(last.ChestsOpened, "overlay.chest_2")));
         }
 
         var treasures = d.Matches.Sum(m => m.TreasureFinds.Count) + liveTreasures;
         if (squad != null)
         {
-            rows.Add(new OverlayRow(SquadLabel, L.Count(total + team, "coffre", "chest", "cofre")));
+            rows.Add(new OverlayRow(SquadLabel, L.C(total + team, "overlay.chest")));
         }
-        rows.Add(new OverlayRow(L.T("Trésors", "Treasures", "Tesoros", "お宝"), $"★ {L.N(treasures)}", Treasure: true));
+        rows.Add(new OverlayRow(L.S("overlay.treasures"), $"★ {L.N(treasures)}", Treasure: true));
 
         // Right counter: the match in progress when readable, "…" while it cannot be read yet, else the last match.
         if (live != null)
         {
-            return new OverlayView(L.N(total), L.N(live.ChestsOpened), L.T("partie en cours", "current match", "partida actual", "現在の試合"), true, L.T("● EN DIRECT", "● LIVE", "● EN DIRECTO", "● ライブ"), rows, L.N(treasures), L.N(session.Sum(m => m.ChestsOpened) + liveChests), last != null ? L.N(last.ChestsOpened) : null, squad);
+            return new OverlayView(L.N(total), L.N(live.ChestsOpened), L.S("overlay.current_match"), true, L.S("overlay.live"), rows, L.N(treasures), L.N(session.Sum(m => m.ChestsOpened) + liveChests), last != null ? L.N(last.ChestsOpened) : null, squad);
         }
         if (inProgress)
         {
-            return new OverlayView(L.N(total), "…", L.T("en cours", "in progress", "en curso", "試合中"), true, L.T("● PARTIE EN COURS", "● MATCH IN PROGRESS", "● PARTIDA EN CURSO", "● 試合中"), rows, L.N(treasures), L.N(session.Sum(m => m.ChestsOpened) + liveChests), last != null ? L.N(last.ChestsOpened) : null, squad);
+            return new OverlayView(L.N(total), "…", L.S("overlay.in_progress"), true, L.S("overlay.match_in_progress"), rows, L.N(treasures), L.N(session.Sum(m => m.ChestsOpened) + liveChests), last != null ? L.N(last.ChestsOpened) : null, squad);
         }
         return new OverlayView(L.N(total), last != null ? L.N(last.ChestsOpened) : null, LastMatchCaption, false, null, rows, L.N(treasures), L.N(session.Sum(m => m.ChestsOpened) + liveChests), last != null ? L.N(last.ChestsOpened) : null, squad);
     }
 
     /// <summary>Label of the squad total (the player + every teammate, duo, trio or squad).</summary>
-    public static string SquadLabel => L.T("Équipe", "Squad", "Equipo");
+    public static string SquadLabel => L.S("overlay.squad");
 }

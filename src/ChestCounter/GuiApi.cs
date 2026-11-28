@@ -69,7 +69,7 @@ partial class Program
                 {
                     config.Language = code;
                     L.Set(code);
-                    appName = L.T("Compteur de coffres Fortnite", "Fortnite Chest Counter", "Contador de cofres de Fortnite", "Fortnite 宝箱カウンター");
+                    appName = L.S("guiapi.fortnite_chest_counter");
                 }
                 break;
             case "profile": if (Profiles.List(data).Any(p => p.Key == Str())) config.Profile = Str(); break;
@@ -171,9 +171,7 @@ partial class Program
                         chests = e.Chests,
                         career = e.CareerMatches,
                         chestsText = L.N(e.Chests),
-                        text = L.T($"({L.N(e.CareerMatches)} − {L.N(e.CountedMatches)} déjà comptées) × {avg} coffres en moyenne = {L.N(e.Chests)} coffres (remplace l'estimation précédente)",
-                            $"({L.N(e.CareerMatches)} − {L.N(e.CountedMatches)} already counted) × {avg} chests on average = {L.N(e.Chests)} chests (replaces the previous estimate)",
-                            $"({L.N(e.CareerMatches)} − {L.N(e.CountedMatches)} ya contadas) × {avg} cofres de media = {L.N(e.Chests)} cofres (sustituye la estimación anterior)"),
+                        text = L.F("guiapi.already_counted_chests_on_average_chests", L.N(e.CareerMatches), L.N(e.CountedMatches), avg, L.N(e.Chests)),
                     };
                 }
                 else
@@ -237,7 +235,7 @@ partial class Program
         }
         catch
         {
-            Console.WriteLine(L.T($"Ouvre ce fichier dans ton navigateur : {path}", $"Open this file in your browser: {path}", $"Abre este archivo en tu navegador: {path}"));
+            Console.WriteLine(L.F("guiapi.open_this_file_in_your_browser", path));
         }
     }
 }

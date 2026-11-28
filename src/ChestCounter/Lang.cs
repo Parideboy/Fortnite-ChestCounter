@@ -1,10 +1,15 @@
 using System.Globalization;
+using System.Text.Json;
 
 namespace ChestCounter;
 
 /// <summary>
 /// User interface language (French, English, Spanish or Japanese), chosen on first launch and saved in config.json.
-/// Texts are written inline as <c>L.T("français", "English", "español", "日本語")</c>. Names stored in data.json (chest kinds,
+/// Texts are keyed: the code asks for a key (<c>L.S("report.title")</c>, <c>L.F("report.count", n)</c>,
+/// <c>L.C(n, "report.chests")</c>) and the text of every language lives in <c>Lang/{fr,en,es,ja}.json</c>, one flat
+/// object of key -> text embedded in the exe and loaded once. Adding a language or rewording one is then a change to its
+/// own file, and a text missing from a language falls back to English. <see cref="T"/> and <see cref="Count"/> remain for
+/// the texts that are not literals in the code (built from data, or by the tests). Names stored in data.json (chest kinds,
 /// treasure items) are kept in French for compatibility and translated when displayed (<see cref="Name"/>).
 /// </summary>
 public static class L
@@ -43,11 +48,53 @@ public static class L
     /// <summary>Language of Windows when it is one of ours, English otherwise.</summary>
     public static string SystemDefault => Normalize(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName) ?? "en";
 
+    // ---- Texts of the interface, by key (Lang/*.json) --------------------------------------------------
+
+    /// <summary>Every text of every language: key -> text, from the JSON files embedded in the exe.</summary>
+    private static readonly Dictionary<string, Dictionary<string, string>> Translations = new()
+    {
+        ["fr"] = ReadTexts("fr.json"),
+        ["en"] = ReadTexts("en.json"),
+        ["es"] = ReadTexts("es.json"),
+        ["ja"] = ReadTexts("ja.json"),
+    };
+
+    private static Dictionary<string, string> ReadTexts(string name)
+    {
+        using var stream = typeof(L).Assembly.GetManifestResourceStream(name)
+            ?? throw new InvalidOperationException("Missing translation file: " + name);
+        return JsonSerializer.Deserialize<Dictionary<string, string>>(stream)!;
+    }
+
+    /// <summary>Text of a key in the chosen language, else in English, else the key itself.</summary>
+    public static string S(string key) =>
+        Translations[Code].TryGetValue(key, out var text) ? text : Translations["en"].TryGetValue(key, out var english) ? english : key;
+
+    /// <summary>
+    /// Text of a key with its placeholders filled in ("{0}", "{1}", format specifiers and alignments kept). Formatted
+    /// with the PC's culture, like the interpolated strings it replaces: the figures of a text do not depend on the
+    /// language chosen for the interface.
+    /// </summary>
+    public static string F(string key, params object?[] args) => string.Format(CultureInfo.CurrentCulture, S(key), args);
+
+    /// <summary>
+    /// "3 coffres" / "3 chests" / "3 cofres" / "3 宝箱". French: singular for 0 and 1. English and Spanish: singular for
+    /// 1 only. Japanese has a single form: its ".one" text, else English.
+    /// </summary>
+    public static string C(int n, string key)
+    {
+        var one = key + ".one";
+        var other = key + ".other";
+        var singular = n == 1 || !En && !Es && !Ja && n == 0; // French: 0 is singular too
+        var text = Ja && Translations["ja"].TryGetValue(one, out var japanese) ? japanese : S(singular ? one : other);
+        return $"{N(n)} {text}";
+    }
+
     public static string T(string fr, string en, string es, string? ja = null) => Code switch { "en" => en, "es" => es, "ja" => ja ?? en, _ => fr };
 
     public static string N(int n) => n.ToString("N0", Culture);
 
-    /// <summary>"3 coffres" / "3 chests" / "3 cofres" (regular plurals: + "s").</summary>
+    /// <summary>"3 coffres" / "3 chests" / "3 cofres" (regular plurals: + "s"), for texts that are not literals in the code.</summary>
     public static string Count(int n, string fr, string en, string es, string? ja = null) => Count(n, fr, fr + "s", en, en + "s", es, es + "s", ja);
 
     /// <summary>French: singular for 0 and 1. English and Spanish: singular for 1 only.</summary>

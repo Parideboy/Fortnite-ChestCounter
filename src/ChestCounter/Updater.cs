@@ -167,7 +167,7 @@ public static class Updater
         var exe = AppInfo.ExePath;
         if (exe == null)
         {
-            return L.T("mise à jour possible seulement depuis ChestCounter.exe", "update only possible from ChestCounter.exe", "actualización posible solo desde ChestCounter.exe", "更新するにはChestCounter.exeから起動してください");
+            return L.S("updater.update_only_possible_from_chestcounter_exe");
         }
         var download = exe + ".download";
         var old = exe + ".old";
@@ -183,13 +183,13 @@ public static class Updater
             var info = new FileInfo(download);
             if (info.Length != update.Size)
             {
-                throw new IOException(L.T("téléchargement incomplet", "incomplete download", "descarga incompleta", "ダウンロードが完了していません"));
+                throw new IOException(L.S("updater.incomplete_download"));
             }
             using (var fs = File.OpenRead(download))
             {
                 if (fs.ReadByte() != 'M' || fs.ReadByte() != 'Z')
                 {
-                    throw new IOException(L.T("le fichier téléchargé n'est pas un exe", "the downloaded file is not an exe", "el archivo descargado no es un exe", "ダウンロードしたファイルはexe形式ではありません"));
+                    throw new IOException(L.S("updater.the_downloaded_file_is_not_an"));
                 }
                 if (update.Sha256 != null)
                 {
@@ -197,7 +197,7 @@ public static class Updater
                     var hash = Convert.ToHexString(SHA256.HashData(fs));
                     if (!hash.Equals(update.Sha256, StringComparison.OrdinalIgnoreCase))
                     {
-                        throw new IOException(L.T("empreinte SHA-256 incorrecte", "wrong SHA-256 checksum", "suma de comprobación SHA-256 incorrecta", "SHA-256チェックサムが一致しません"));
+                        throw new IOException(L.S("updater.wrong_sha_256_checksum"));
                     }
                 }
             }

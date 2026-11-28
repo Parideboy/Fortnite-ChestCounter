@@ -13,9 +13,7 @@ partial class Program
             return;
         }
         Console.ForegroundColor = ConsoleColor.Red;
-        Console.WriteLine(L.T("Ouvrir avec Fortnite : impossible ici, lance le compteur depuis ChestCounter.exe.",
-            "Open with Fortnite: not possible here, run the counter from ChestCounter.exe.",
-            "Abrir con Fortnite: no es posible aquí, abre el contador desde ChestCounter.exe."));
+        Console.WriteLine(L.S("program.open_with_fortnite_not_possible_here"));
         Console.ResetColor();
     }
 
@@ -27,9 +25,7 @@ partial class Program
         }
         tracker.NewProfilesFound = false;
         Console.ForegroundColor = ConsoleColor.DarkYellow;
-        Console.WriteLine(L.T("Plusieurs comptes Fortnite ont enregistré des replays sur ce PC : chacun a son profil. Choisis le tien en haut de la fenêtre, à côté du nom.",
-            "Several Fortnite accounts recorded replays on this PC: each one has its own profile. Choose yours at the top of the window, next to the name.",
-            "Varias cuentas de Fortnite grabaron repeticiones en este PC: cada una tiene su perfil. Elige la tuya arriba de la ventana, junto al nombre."));
+        Console.WriteLine(L.S("program.several_fortnite_accounts_recorded_replays_on"));
         Console.ResetColor();
     }
 
@@ -84,9 +80,7 @@ partial class Program
         }
         replaysHintShown = true;
         Console.ForegroundColor = ConsoleColor.Yellow;
-        Console.WriteLine(L.T("Fortnite est ouvert depuis 40 minutes et aucun replay n'a été enregistré. Si tu as joué des parties, vérifie dans Fortnite  Paramètres → Jeu → Rediffusions → Enregistrer les rediffusions.",
-            "Fortnite has been open for 40 minutes and no replay was recorded. If you played matches, check in Fortnite  Settings → Game → Replays → Record Replays.",
-            "Fortnite lleva 40 minutos abierto y no se ha grabado ninguna repetición. Si has jugado partidas, comprueba en Fortnite  Ajustes → Juego → Repeticiones → Grabar repeticiones."));
+        Console.WriteLine(L.S("program.fortnite_has_been_open_for_40"));
         Console.ResetColor();
     }
 

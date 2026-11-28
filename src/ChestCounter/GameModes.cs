@@ -40,15 +40,15 @@ public static class GameModes
         {
             return null;
         }
-        var mode = string.IsNullOrEmpty(m.Playlist) ? L.T("mode inconnu", "unknown mode", "modo desconocido", "不明なモード") : m.Playlist;
+        var mode = string.IsNullOrEmpty(m.Playlist) ? L.S("gamemodes.unknown_mode") : m.Playlist;
         if (m.IsCustomMatch)
         {
-            return L.T($"partie personnalisée ({mode})", $"custom match ({mode})", $"partida personalizada ({mode})");
+            return L.F("gamemodes.custom_match", mode);
         }
         if (m.Map != null && !IsSeasonMap(m.Map))
         {
-            return L.T($"pas sur la carte de la saison ({mode}, carte {m.Map})", $"not on the season's map ({mode}, map {m.Map})", $"no es el mapa de la temporada ({mode}, mapa {m.Map})");
+            return L.F("gamemodes.not_on_the_season_s_map", mode, m.Map);
         }
-        return L.T($"pas le Battle Royale classique ({mode})", $"not the regular Battle Royale ({mode})", $"no es el Battle Royale normal ({mode})");
+        return L.F("gamemodes.not_the_regular_battle_royale", mode);
     }
 }

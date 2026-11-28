@@ -38,5 +38,10 @@
     <EmbeddedResource Include="Web\report.js" LogicalName="report.js" />
     <EmbeddedResource Include="Web\gui.css" LogicalName="gui.css" />
     <EmbeddedResource Include="Web\gui.js" LogicalName="gui.js" />
+    <!-- Texts of the interface, one flat JSON object per language (key -> text), read once by Lang.cs. -->
+    <EmbeddedResource Include="Lang\fr.json" LogicalName="fr.json" />
+    <EmbeddedResource Include="Lang\en.json" LogicalName="en.json" />
+    <EmbeddedResource Include="Lang\es.json" LogicalName="es.json" />
+    <EmbeddedResource Include="Lang\ja.json" LogicalName="ja.json" />
   </ItemGroup>
 </Project>

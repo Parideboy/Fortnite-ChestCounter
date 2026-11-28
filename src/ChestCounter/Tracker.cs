@@ -125,7 +125,7 @@ public sealed class Tracker
 
         var batch = ready.Count >= 2;
         var profilesBefore = Profiles.List(_data).Count;
-        var bar = batch ? new ProgressBar(L.T("Analyse des replays", "Analyzing replays", "Analizando repeticiones", "リプレイを解析しています"), ready.Count) : null;
+        var bar = batch ? new ProgressBar(L.S("tracker.analyzing_replays"), ready.Count) : null;
         var outcomes = new List<Outcome>();
         for (var i = 0; i < ready.Count; i++)
         {
@@ -142,8 +142,8 @@ public sealed class Tracker
                 var mb = (file.Length / 1024 / 1024.0).ToString("F1", L.Culture);
                 var justEnded = DateTime.UtcNow - file.LastWriteTimeUtc < TimeSpan.FromMinutes(2);
                 Console.WriteLine(justEnded
-                    ? L.T($"{L.Stamp} Partie terminée : analyse du replay ({mb} Mo)…", $"{L.Stamp} Match over: analyzing the replay ({mb} MB)…", $"{L.Stamp} Partida terminada: analizando la repetición ({mb} MB)…")
-                    : L.T($"{L.Stamp} Analyse de {file.Name} ({mb} Mo)…", $"{L.Stamp} Analyzing {file.Name} ({mb} MB)…", $"{L.Stamp} Analizando {file.Name} ({mb} MB)…"));
+                    ? L.F("tracker.match_over_analyzing_the_replay_mb", L.Stamp, mb)
+                    : L.F("tracker.analyzing_mb", L.Stamp, file.Name, mb));
                 Console.ResetColor();
             }
 
@@ -198,9 +198,7 @@ public sealed class Tracker
             foreach (var file in ReplayCleanup.Candidates(_config, persisted, DateTime.UtcNow))
                 bytes += ReplayCleanup.DeletePermanent(file, _config, persisted);
             if (bytes > 0)
-                Console.WriteLine(L.T($"  Nettoyage : {bytes / 1048576.0:F1} Mio liberes.",
-                    $"  Cleanup: {bytes / 1048576.0:F1} MiB freed.",
-                    $"  Limpieza: {bytes / 1048576.0:F1} MiB liberados."));
+                Console.WriteLine(L.F("tracker.cleanup_mib_freed", bytes / 1048576.0));
         }
         catch (Exception ex) { ErrorLog.Write("Replay cleanup failed", ex); }
     }
@@ -275,9 +273,7 @@ public sealed class Tracker
             if (ex is Unreal.Core.Exceptions.InvalidReplayEncryptionKeyException)
             {
                 HasPending = true;
-                return new Outcome(Skipped: L.T("clé de déchiffrement pas encore disponible, nouvelle tentative au prochain contrôle",
-                    "decryption key is not available yet; retrying on the next scan",
-                    "la clave de descifrado aún no está disponible; se reintentará en la próxima comprobación", "復号鍵がまだ利用できません。次回の確認時に再試行します"));
+                return new Outcome(Skipped: L.S("tracker.decryption_key_is_not_available_yet"));
             }
             var message = (ex as AggregateException)?.InnerException?.Message ?? ex.Message;
             ErrorLog.Write($"Unreadable replay: {file.FullName} ({file.Length} bytes, {file.LastWriteTime:yyyy-MM-dd HH:mm:ss})", ex);
@@ -295,7 +291,7 @@ public sealed class Tracker
             _data.Matches.RemoveAll(m => m.SessionId == record.SessionId);
             _data.ProcessedFiles[key] = "autre mode: " + (record.Playlist ?? "?");
             _store.SaveData(_data);
-            return new Outcome(Skipped: L.T($"non comptée : {notCounted}", $"not counted: {notCounted}", $"no contada: {notCounted}"));
+            return new Outcome(Skipped: L.F("tracker.not_counted", notCounted));
         }
 
         var existing = _data.Matches.FirstOrDefault(m => m.SessionId == record.SessionId);
@@ -303,7 +299,7 @@ public sealed class Tracker
         {
             _data.ProcessedFiles[key] = record.SessionId;
             _store.SaveData(_data);
-            return new Outcome(Skipped: L.T("partie déjà comptée (même partie, fichier renommé)", "match already counted (same match, renamed file)", "partida ya contada (misma partida, archivo renombrado)", "集計済みの試合です（同じ試合のファイル名が変更されています）"));
+            return new Outcome(Skipped: L.S("tracker.match_already_counted_same_match_renamed"));
         }
 
         if (existing != null)
@@ -330,24 +326,21 @@ public sealed class Tracker
         return new Outcome(record, Updated: existing != null);
     }
 
-    private static string MissingKeyMessage() => L.T(
-        "clé de déchiffrement absente ou invalide (vide ou composée de zéros) : ce replay ne peut pas être analysé",
-        "decryption key is missing or invalid (empty or all zeros): this replay cannot be analyzed",
-        "la clave de descifrado falta o no es válida (vacía o llena de ceros): no se puede analizar esta repetición", "復号鍵が未保存または無効（空・すべてゼロなど）のため、このリプレイは解析できません");
+    private static string MissingKeyMessage() => L.S("tracker.decryption_key_is_missing_or_invalid");
 
     private void PrintOutcome(Outcome o)
     {
         if (o.Error != null)
         {
             Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine(L.T($"   Impossible de lire ce replay : {o.Error}", $"   Cannot read this replay: {o.Error}", $"   No se puede leer esta repetición: {o.Error}", $"   このリプレイを読み込めません: {o.Error}"));
+            Console.WriteLine(L.F("tracker.cannot_read_this_replay", o.Error));
             Console.ResetColor();
             PrintErrorLogHint();
             return;
         }
         if (o.Skipped != null)
         {
-            Console.WriteLine($"   {L.T("Ignoré", "Skipped", "Ignorada", "スキップ")} : {o.Skipped}.");
+            Console.WriteLine($"   {L.S("tracker.skipped")} : {o.Skipped}.");
             return;
         }
 
@@ -362,10 +355,8 @@ public sealed class Tracker
             try { _store.SaveConfig(_config); } catch { /* ignore */ }
             PrintMatch(m, o.Updated);
             Console.ForegroundColor = ConsoleColor.DarkYellow;
-            var who = m.PlayerName ?? L.T("compte inconnu", "unknown account", "cuenta desconocida", "不明なアカウント");
-            Console.WriteLine(L.T($"   Partie jouée sur le compte {who} : le compteur affiche maintenant son profil (« Changer de profil » dans l'accueil pour revenir à {current.Name}).",
-                $"   Match played on the account {who}: the counter now shows its profile (\"Switch profile\" on the home tab to go back to {current.Name}).",
-                $"   Partida jugada con la cuenta {who}: el contador muestra ahora su perfil («Cambiar de perfil» en el inicio para volver a {current.Name})."));
+            var who = m.PlayerName ?? L.S("tracker.unknown_account");
+            Console.WriteLine(L.F("tracker.match_played_on_the_account_the", who, current.Name));
             Console.ResetColor();
             return;
         }
@@ -373,10 +364,8 @@ public sealed class Tracker
         if (current != null && Profiles.Key(m) != current.Key)
         {
             Console.ForegroundColor = ConsoleColor.DarkYellow;
-            var name = m.PlayerName ?? L.T("compte inconnu", "unknown account", "cuenta desconocida", "不明なアカウント");
-            Console.WriteLine(L.T($"   Partie jouée sur un autre compte ({name}) : elle compte pour son propre profil. Profil affiché : {current.Name} (« Changer de profil » dans le menu).",
-                $"   Match played on another account ({name}): it counts for its own profile. Profile shown: {current.Name} (\"Switch profile\" in the menu).",
-                $"   Partida jugada con otra cuenta ({name}): cuenta para su propio perfil. Perfil mostrado: {current.Name} («Cambiar de perfil» en el menú)."));
+            var name = m.PlayerName ?? L.S("tracker.unknown_account");
+            Console.WriteLine(L.F("tracker.match_played_on_another_account_it", name, current.Name));
             Console.ResetColor();
         }
     }
@@ -384,9 +373,7 @@ public sealed class Tracker
     private void PrintErrorLogHint()
     {
         Console.ForegroundColor = ConsoleColor.DarkGray;
-        Console.WriteLine(L.T($"   Détails dans {_store.ErrorLogPath}. Souvent dû à une mise à jour de Fortnite : signale-le sur {AppInfo.IssuesUrl}",
-            $"   Details in {_store.ErrorLogPath}. Usually caused by a Fortnite update: report it at {AppInfo.IssuesUrl}",
-            $"   Detalles en {_store.ErrorLogPath}. Suele deberse a una actualización de Fortnite: avísalo en {AppInfo.IssuesUrl}", $"   詳細: {_store.ErrorLogPath}。Fortniteの更新が原因の場合があります。報告先: {AppInfo.IssuesUrl}"));
+        Console.WriteLine(L.F("tracker.details_in_usually_caused_by_a", _store.ErrorLogPath, AppInfo.IssuesUrl));
         Console.ResetColor();
     }
 
@@ -397,23 +384,23 @@ public sealed class Tracker
         var errors = outcomes.Where(o => o.Error != null).Select(o => o.Error!).ToList();
 
         Console.ForegroundColor = ConsoleColor.Green;
-        Console.Write($"  ✔ {L.Count(outcomes.Count, "replay analysé", "replays analysés", "replay analyzed", "replays analyzed", "repetición analizada", "repeticiones analizadas", "件のリプレイを解析")}");
+        Console.Write($"  ✔ {L.C(outcomes.Count, "tracker.replay_analyzed")}");
         Console.ResetColor();
-        Console.Write(L.T(" : ", ": ", ": ", ": "));
+        Console.Write(L.S("tracker.text"));
         Console.ForegroundColor = ConsoleColor.Yellow;
-        Console.Write($"{L.Count(matches.Count, "partie", "parties", "match", "matches", "partida", "partidas", "試合")}, {L.Count(matches.Sum(m => m.ChestsOpened), "coffre", "chest", "cofre", "個の宝箱")}");
+        Console.Write($"{L.C(matches.Count, "tracker.match")}, {L.C(matches.Sum(m => m.ChestsOpened), "tracker.chest_2")}");
         var treasures = matches.Sum(m => m.TreasureFinds.Count);
         if (treasures > 0)
         {
             Console.ForegroundColor = ConsoleColor.Magenta;
-            Console.Write($", ★ {L.Count(treasures, "trésor", "treasure", "tesoro", "個のお宝")}");
+            Console.Write($", ★ {L.C(treasures, "tracker.treasure_2")}");
         }
         Console.ResetColor();
         Console.WriteLine();
         if (skipped > 0)
         {
             Console.ForegroundColor = ConsoleColor.DarkGray;
-            Console.WriteLine(L.T($"    {skipped} ignoré(s) : autres modes que le Battle Royale de la saison (OG, créatif, modes temporaires…), parties déjà comptées ou replays incomplets.", $"    {skipped} skipped: modes other than the season's Battle Royale (OG, Creative, limited-time modes…), matches already counted or incomplete replays.", $"    {skipped} ignorada(s): modos distintos del Battle Royale de la temporada (OG, Creativo, modos temporales…), partidas ya contadas o repeticiones incompletas."));
+            Console.WriteLine(L.F("tracker.skipped_modes_other_than_the_season", skipped));
             foreach (var reason in outcomes.Where(o => o.Skipped != null).Select(o => o.Skipped!).Distinct())
             {
                 Console.WriteLine($"      {reason}");
@@ -423,7 +410,7 @@ public sealed class Tracker
         if (errors.Count > 0)
         {
             Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine(L.T($"    {errors.Count} replay(s) illisible(s) :", $"    {errors.Count} unreadable replay(s):", $"    {errors.Count} repetición(es) ilegible(s):", $"    読み込めないリプレイが{errors.Count}件あります:"));
+            Console.WriteLine(L.F("tracker.unreadable_replay_s", errors.Count));
             foreach (var e in errors.Take(5))
             {
                 Console.WriteLine($"      {e}");
@@ -469,7 +456,7 @@ public sealed class Tracker
         worker.Start();
         if (!worker.Join(timeout))
         {
-            throw new TimeoutException(L.T("analyse trop longue", "analysis took too long", "análisis demasiado largo", "解析が制限時間を超えました"));
+            throw new TimeoutException(L.S("tracker.analysis_took_too_long"));
         }
         bytes = Array.Empty<byte>();
         ReleaseMemory();
@@ -549,8 +536,8 @@ public sealed class Tracker
             _liveNotCounted = map != null && !GameModes.IsSeasonMap(map);
             Console.ForegroundColor = ConsoleColor.DarkGray;
             Console.WriteLine(_liveNotCounted
-                ? L.T($"{L.Stamp} Partie en cours dans un autre mode (carte {map}) : elle ne sera pas comptée.", $"{L.Stamp} Match in progress in another mode (map {map}): it will not be counted.", $"{L.Stamp} Partida en curso en otro modo (mapa {map}): no se contará.")
-                : L.T($"{L.Stamp} Partie en cours… (ses coffres seront comptés à la fin)", $"{L.Stamp} Match in progress… (its chests will be counted at the end)", $"{L.Stamp} Partida en curso… (sus cofres se contarán al final)"));
+                ? L.F("tracker.match_in_progress_in_another_mode", L.Stamp, map)
+                : L.F("tracker.match_in_progress_its_chests_will", L.Stamp));
             Console.ResetColor();
             if (_liveNotCounted)
             {
@@ -598,8 +585,8 @@ public sealed class Tracker
         if (changed && LiveMatch != null)
         {
             Console.ForegroundColor = ConsoleColor.DarkGray;
-            Console.WriteLine($"{L.Stamp} {L.T("Partie en cours", "Match in progress", "Partida en curso", "試合中")}: {L.Count(LiveMatch.ChestsOpened, "coffre", "chest", "cofre", "個の宝箱")}"
-                + (LiveMatch.TreasureFinds.Count > 0 ? $", {L.Count(LiveMatch.TreasureFinds.Count, "trésor", "treasure", "tesoro", "個のお宝")}" : ""));
+            Console.WriteLine($"{L.Stamp} {L.S("tracker.match_in_progress")}: {L.C(LiveMatch.ChestsOpened, "tracker.chest_2")}"
+                + (LiveMatch.TreasureFinds.Count > 0 ? $", {L.C(LiveMatch.TreasureFinds.Count, "tracker.treasure_2")}" : ""));
             Console.ResetColor();
         }
         return changed || started;
@@ -657,51 +644,47 @@ public sealed class Tracker
         var when = L.Shown(m.MatchStartUtc ?? m.AnalyzedAtUtc);
 
         Console.ForegroundColor = ConsoleColor.Green;
-        Console.Write($"   {(updated ? "↻" : "✔")} {L.T("Partie du", "Match of", "Partida del", "試合日時:")} {L.DateTimeShort(when)}");
+        Console.Write($"   {(updated ? "↻" : "✔")} {L.S("tracker.match_of")} {L.DateTimeShort(when)}");
         Console.ResetColor();
-        Console.Write($" ({Pretty.Playlist(m.Playlist)}, {Pretty.Placement(m)}){L.T(" : ", ": ", ": ", ": ")}");
+        Console.Write($" ({Pretty.Playlist(m.Playlist)}, {Pretty.Placement(m)}){L.S("tracker.text")}");
         Console.ForegroundColor = ConsoleColor.Yellow;
         var destroyed = m.Chests.Count(c => c.Destroyed);
-        Console.Write(L.Count(m.ChestsOpened, "coffre", "chest", "cofre", "個の宝箱")
-            + (destroyed > 0 ? L.T($" (dont {L.Count(destroyed, "détruit", "", "", "個を破壊")})", $" ({destroyed} destroyed)", $" ({L.Count(destroyed, "", "", "destruido", "個を破壊")})") : ""));
+        Console.Write(L.C(m.ChestsOpened, "tracker.chest_2")
+            + (destroyed > 0 ? L.T($" (dont {L.C(destroyed, "tracker.text_5")})", $" ({destroyed} destroyed)", $" ({L.C(destroyed, "tracker.text_4")})") : ""));
         Console.ResetColor();
-        Console.WriteLine($"  →  {L.T("total", "total", "total", "合計")}{L.T(" : ", ": ", ": ", ": ")}{L.N(total)}");
+        Console.WriteLine($"  →  {L.S("tracker.total")}{L.S("tracker.text")}{L.N(total)}");
 
         if (m.TeamChestsOpened > 0)
         {
             Console.ForegroundColor = ConsoleColor.DarkCyan;
             var mates = string.Join(", ", m.TeamChests.Where(x => x.Chests > 0).OrderByDescending(x => x.Chests).Select(x => $"{x.Name} {L.N(x.Chests)}"));
-            Console.WriteLine($"   + {L.T("Équipe", "Squad", "Equipo")}{L.T(" : ", ": ", ": ", ": ")}{L.Count(m.TeamChestsOpened, "coffre", "chest", "cofre")} ({mates})");
+            Console.WriteLine($"   + {L.S("tracker.squad")}{L.S("tracker.text")}{L.C(m.TeamChestsOpened, "tracker.chest")} ({mates})");
             Console.ResetColor();
         }
         if (m.VehicleChestsMissing)
         {
             Console.ForegroundColor = ConsoleColor.DarkYellow;
-            Console.WriteLine(L.T($"   ⚠ Fortnite n'a pas enregistré ce que ton véhicule a détruit dans ce replay (butin de {m.UnrecordedVehicleLoot} coffres sans coffre enregistré) : ils ne peuvent pas être comptés. Voir l'aide.",
-                $"   ⚠ Fortnite did not record what your vehicle destroyed in this replay (loot of {m.UnrecordedVehicleLoot} chests with no chest recorded): they cannot be counted. See the help tab.",
-                $"   ⚠ Fortnite no grabó lo que destruyó tu vehículo en esta repetición (botín de {m.UnrecordedVehicleLoot} cofres sin cofre grabado): no se pueden contar. Mira la ayuda."));
+            Console.WriteLine(L.F("tracker.fortnite_did_not_record_what_your", m.UnrecordedVehicleLoot));
             Console.ResetColor();
         }
 
         foreach (var find in m.TreasureFinds)
         {
             Console.ForegroundColor = find.FromGoldenChest ? ConsoleColor.Yellow : ConsoleColor.Magenta;
-            Console.WriteLine($"   {(find.FromGoldenChest ? "★★" : "★")} {L.T("Trésor obtenu : ", "Treasure obtained: ", "Tesoro obtenido: ", "獲得したお宝: ")}{find.DisplayName} ({Pretty.Obtained(find)})");
+            Console.WriteLine($"   {(find.FromGoldenChest ? "★★" : "★")} {L.S("tracker.treasure_obtained")}{find.DisplayName} ({Pretty.Obtained(find)})");
             if (!find.SourceIsChest)
             {
                 Console.ForegroundColor = ConsoleColor.Cyan;
-                Console.WriteLine(L.T($"   ⚑ Obtenu autrement qu'avec un coffre ({find.SourceLabel}) : fiabilité faible, sans doute une erreur d'analyse",
-                    $"   ⚑ Obtained other than from a chest ({find.SourceLabel}): low reliability, probably an analysis mistake",
-                    $"   ⚑ Obtenido de otra forma que con un cofre ({find.SourceLabel}): fiabilidad baja, probablemente un error de análisis"));
+                Console.WriteLine(L.F("tracker.obtained_other_than_from_a_chest", find.SourceLabel));
             }
             Console.ResetColor();
         }
         if (m.TeamTreasureFinds.Count > 0)
         {
             Console.ForegroundColor = ConsoleColor.DarkMagenta;
-            Console.WriteLine(L.T($"   + {L.Count(m.TeamTreasureFinds.Count, "trésor trouvé", "trésors trouvés", "", "", "", "")} par l'équipe (estimation, voir le rapport)",
-                $"   + {L.Count(m.TeamTreasureFinds.Count, "", "", "treasure", "treasures", "", "")} found by the team (estimate, see the report)",
-                $"   + {L.Count(m.TeamTreasureFinds.Count, "", "", "", "", "tesoro encontrado", "tesoros encontrados")} por el equipo (estimación, ver el informe)"));
+            Console.WriteLine(L.T($"   + {L.C(m.TeamTreasureFinds.Count, "tracker.text_3")} par l'équipe (estimation, voir le rapport)",
+                $"   + {L.C(m.TeamTreasureFinds.Count, "tracker.treasure")} found by the team (estimate, see the report)",
+                $"   + {L.C(m.TeamTreasureFinds.Count, "tracker.text_2")} por el equipo (estimación, ver el informe)"));
             Console.ResetColor();
         }
     }
@@ -719,17 +702,15 @@ public sealed class Tracker
         {
             sb.Append($"{profile.Name}   |   ");
         }
-        sb.Append(L.T($"Parties : {L.N(matches.Count)}   |   Coffres : {L.N(view.TotalChests)}   |   Trésors : {L.N(treasures)}",
-            $"Matches: {L.N(matches.Count)}   |   Chests: {L.N(view.TotalChests)}   |   Treasures: {L.N(treasures)}",
-            $"Partidas: {L.N(matches.Count)}   |   Cofres: {L.N(view.TotalChests)}   |   Tesoros: {L.N(treasures)}"));
+        sb.Append(L.F("tracker.matches_chests_treasures", L.N(matches.Count), L.N(view.TotalChests), L.N(treasures)));
         if (view.TeamChests > 0)
         {
-            sb.Append($"   |   {L.T("Équipe", "Squad", "Equipo")}{L.T(" : ", ": ", ": ", ": ")}{L.N(view.SquadChests)}");
+            sb.Append($"   |   {L.S("tracker.squad")}{L.S("tracker.text")}{L.N(view.SquadChests)}");
         }
         if (matches.Count > 0)
         {
             var avg = ((double)chests / matches.Count).ToString("F1", L.Culture);
-            sb.Append(L.T($"   |   Moyenne : {avg} / partie", $"   |   Average: {avg} / match", $"   |   Media: {avg} / partida", $"   |   平均: 1試合あたり{avg}個"));
+            sb.Append(L.F("tracker.average_match", avg));
         }
 
         Console.ForegroundColor = ConsoleColor.Cyan;

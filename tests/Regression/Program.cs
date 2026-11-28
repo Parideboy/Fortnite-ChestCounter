@@ -137,6 +137,8 @@ try
 finally { Directory.Delete(testFolder, recursive: true); }
 
 // The Japanese suite is discovered so this runner can also establish the key-validation baseline independently.
+var translations = Assembly.GetExecutingAssembly().GetTypes().FirstOrDefault(t => t.Name == "Translations");
+if (translations != null) Check("Translations", () => translations.GetMethod("Run")!.Invoke(null, null));
 var japanese = Assembly.GetExecutingAssembly().GetTypes().FirstOrDefault(t => t.Name == "JapaneseRegression");
 if (japanese != null) Check("Japanese localization", () => japanese.GetMethod("Run")!.Invoke(null, null));
 var consoleWidth = Assembly.GetExecutingAssembly().GetTypes().FirstOrDefault(t => t.Name == "ConsoleWidthRegression");
@@ -156,6 +158,10 @@ foreach (var file in Directory.EnumerateFiles(args[realIndex + 1], "*.replay")
         try { reader.ReadReplayInfo(archive); throw new Exception("Real missing key accepted"); }
         catch (InvalidReplayEncryptionKeyException) { }
     });
+
+var allIndex = Array.IndexOf(args, "--artifacts-all");
+if (allIndex >= 0 && allIndex + 1 < args.Length)
+    Check("Generate every page and console output, in every language", () => Artifacts.Run(args[allIndex + 1]));
 
 var artifactIndex = Array.IndexOf(args, "--artifacts");
 if (artifactIndex >= 0 && artifactIndex + 1 < args.Length)

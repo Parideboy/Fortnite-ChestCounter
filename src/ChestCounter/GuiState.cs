@@ -27,29 +27,29 @@ partial class Program
         if (autoCloseAt is { } closeAt)
         {
             kind = "busy";
-            text = L.T($"Fortnite est fermé : le compteur se ferme dans {Math.Max(0, (int)Math.Ceiling((closeAt - DateTime.UtcNow).TotalSeconds))} s", $"Fortnite is closed: the counter closes in {Math.Max(0, (int)Math.Ceiling((closeAt - DateTime.UtcNow).TotalSeconds))} s", $"Fortnite está cerrado: el contador se cierra en {Math.Max(0, (int)Math.Ceiling((closeAt - DateTime.UtcNow).TotalSeconds))} s");
+            text = L.F("gui.fortnite_is_closed_the_counter_closes", Math.Max(0, (int)Math.Ceiling((closeAt - DateTime.UtcNow).TotalSeconds)));
         }
         else if (tracker.IsLive)
         {
             kind = "live";
             text = tracker.LiveMatch is { } live
-                ? L.T($"Partie en cours : {L.Count(live.ChestsOpened, "coffre", "chest", "cofre")}", $"Match in progress: {L.Count(live.ChestsOpened, "coffre", "chest", "cofre")}", $"Partida en curso: {L.Count(live.ChestsOpened, "coffre", "chest", "cofre")}")
-                : L.T("Partie en cours", "Match in progress", "Partida en curso", "試合中");
+                ? L.F("gui.match_in_progress_2", L.C(live.ChestsOpened, "gui.chest"))
+                : L.S("gui.match_in_progress");
         }
         else if (tracker.IsFinishing || tracker.HasPending || ReportWriter.Progress != null)
         {
             kind = "busy";
-            text = L.T("Comptage des coffres…", "Counting the chests…", "Contando los cofres…");
+            text = L.S("gui.counting_the_chests");
         }
         else if (!Directory.Exists(config.DemosFolder))
         {
             kind = "warn";
-            text = L.T("Dossier des replays introuvable", "Replays folder not found", "Carpeta de repeticiones no encontrada");
+            text = L.S("gui.replays_folder_not_found");
         }
         else
         {
             kind = "";
-            text = L.T("En attente d'une partie", "Waiting for a match", "Esperando una partida");
+            text = L.S("gui.waiting_for_a_match");
         }
 
         var last = matches.OrderByDescending(m => m.MatchStartUtc ?? m.AnalyzedAtUtc).FirstOrDefault();
@@ -88,10 +88,10 @@ partial class Program
                 chests = (e.Chests > 0 ? "+" : "") + L.N(e.Chests),
                 what = e.Kind switch
                 {
-                    ManualEntry.Estimate => L.T($"estimation · {L.N(e.CareerMatches ?? 0)} parties", $"estimate · {L.N(e.CareerMatches ?? 0)} matches", $"estimación · {L.N(e.CareerMatches ?? 0)} partidas"),
-                    ManualEntry.Earlier => L.T("ajouts précédents", "earlier additions", "añadidos anteriores"),
+                    ManualEntry.Estimate => L.F("gui.estimate_matches", L.N(e.CareerMatches ?? 0)),
+                    ManualEntry.Earlier => L.S("gui.earlier_additions"),
                     _ => TreasureCatalog.Weeks.FirstOrDefault(w => w.From == e.WeekFromUtc) is { } wk
-                        ? L.T($"semaine {wk.Number}", $"week {wk.Number}", $"semana {wk.Number}")
+                        ? L.F("gui.week", wk.Number)
                         : "",
                 },
                 when = e.AddedUtc is { } added ? L.DateTimeShort(L.Shown(added)) : "",

@@ -7,15 +7,13 @@ partial class Program
     // Manual check: asks GitHub now (a version may have come out since the counter was opened).
     static void CheckForUpdate()
     {
-        Console.WriteLine(L.T("Recherche d'une nouvelle version sur GitHub…", "Checking GitHub for a new version…", "Buscando una nueva versión en GitHub…", "GitHubで新しいバージョンを確認しています…"));
+        Console.WriteLine(L.S("program.checking_github_for_a_new_version"));
         var (found, reached) = Updater.CheckDetailedAsync().GetAwaiter().GetResult();
         if (found == null)
         {
             Console.WriteLine(reached
-                ? L.T($"Tu as déjà la dernière version ({AppInfo.VersionText}).", $"You already have the latest version ({AppInfo.VersionText}).", $"Ya tienes la última versión ({AppInfo.VersionText}).", $"既に最新バージョン（{AppInfo.VersionText}）を使用しています。")
-                : L.T("GitHub est injoignable pour l'instant (pas de connexion ?) : réessaie plus tard.",
-                    "GitHub cannot be reached right now (no connection?): try again later.",
-                    "No se puede acceder a GitHub ahora mismo (¿sin conexión?): inténtalo más tarde.", "現在GitHubに接続できません。ネットワーク接続を確認し、後でもう一度お試しください。"));
+                ? L.F("program.you_already_have_the_latest_version", AppInfo.VersionText)
+                : L.S("program.github_cannot_be_reached_right_now"));
             return;
         }
         Volatile.Write(ref update, found);
@@ -25,19 +23,19 @@ partial class Program
     static void InstallUpdate(UpdateInfo u)
     {
         Console.ForegroundColor = ConsoleColor.Cyan;
-        Console.WriteLine(L.T($"Téléchargement de la version {u.Version.ToString(3)}…", $"Downloading version {u.Version.ToString(3)}…", $"Descargando la versión {u.Version.ToString(3)}…", $"バージョン {u.Version.ToString(3)} をダウンロードしています…"));
+        Console.WriteLine(L.F("program.downloading_version", u.Version.ToString(3)));
         Console.ResetColor();
         var error = Updater.Install(u);
         if (error != null)
         {
             Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine(L.T($"Mise à jour impossible : {error}", $"Update failed: {error}", $"No se pudo actualizar: {error}", $"更新に失敗しました: {error}"));
+            Console.WriteLine(L.F("program.update_failed", error));
             Console.ResetColor();
-            Console.WriteLine(L.T($"Tu peux la télécharger à la main : {u.PageUrl}", $"You can download it manually: {u.PageUrl}", $"Puedes descargarla a mano: {u.PageUrl}", $"手動でもダウンロードできます: {u.PageUrl}"));
+            Console.WriteLine(L.F("program.you_can_download_it_manually", u.PageUrl));
             return;
         }
         Console.ForegroundColor = ConsoleColor.Green;
-        Console.WriteLine(L.T("Mise à jour installée : redémarrage du compteur…", "Update installed: restarting the counter…", "Actualización instalada: reiniciando el contador…", "更新をインストールしました。カウンターを再起動しています…"));
+        Console.WriteLine(L.S("program.update_installed_restarting_the_counter"));
         Console.ResetColor();
         restart = true;
         quit = true;

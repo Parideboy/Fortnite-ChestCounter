@@ -26,11 +26,11 @@ AppDomain.CurrentDomain.UnhandledException += (_, e) =>
     ErrorLog.Write("Crash", e.ExceptionObject);
     Console.ForegroundColor = ConsoleColor.Red;
     Console.WriteLine();
-    Console.WriteLine(L.T("Erreur inattendue : ", "Unexpected error: ", "Error inesperado: ", "予期しないエラー: ") + e.ExceptionObject);
+    Console.WriteLine(L.S("program.unexpected_error") + e.ExceptionObject);
     Console.ResetColor();
     if (!Console.IsInputRedirected)
     {
-        Console.WriteLine(L.T("Appuie sur une touche pour fermer.", "Press any key to close.", "Pulsa una tecla para cerrar.", "何かキーを押すと閉じます。"));
+        Console.WriteLine(L.S("program.press_any_key_to_close"));
         try { Console.ReadKey(intercept: true); } catch { }
     }
 };
@@ -58,47 +58,7 @@ for (var i = 0; i < args.Length; i++)
         case "--help":
             var langIndex = Array.IndexOf(args, "--lang");
             L.Set(langIndex >= 0 && langIndex + 1 < args.Length ? L.Normalize(args[langIndex + 1]) ?? L.SystemDefault : L.SystemDefault);
-            Console.WriteLine(L.T("""
-                Compteur de coffres Fortnite
-
-                Options :
-                  --lang <fr|en|es|ja>   langue de l'outil (français, anglais, espagnol ou japonais)
-                  --demos <dossier>   dossier des replays (par défaut %LOCALAPPDATA%\FortniteGame\Saved\Demos)
-                  --data <dossier>    dossier des données (par défaut %APPDATA%\ChestCounter)
-                  --once              analyse les replays terminés puis quitte
-                  --reset-config      repose les questions de configuration
-                  --overlay-preview <fichier.png>   enregistre des aperçus de l'overlay puis quitte
-                """, """
-                Fortnite Chest Counter
-
-                Options:
-                  --lang <fr|en|es|ja>   language of the tool (French, English, Spanish or Japanese)
-                  --demos <folder>    replays folder (default %LOCALAPPDATA%\FortniteGame\Saved\Demos)
-                  --data <folder>     data folder (default %APPDATA%\ChestCounter)
-                  --once              analyze the finished replays, then quit
-                  --reset-config      ask the setup questions again
-                  --overlay-preview <file.png>   save previews of the overlay, then quit
-                """, """
-                Contador de cofres de Fortnite
-
-                Opciones:
-                  --lang <fr|en|es|ja>   idioma de la herramienta (francés, inglés, español o japonés)
-                  --demos <carpeta>   carpeta de repeticiones (por defecto %LOCALAPPDATA%\FortniteGame\Saved\Demos)
-                  --data <carpeta>    carpeta de datos (por defecto %APPDATA%\ChestCounter)
-                  --once              analiza las repeticiones terminadas y sale
-                  --reset-config      vuelve a hacer las preguntas de configuración
-                  --overlay-preview <archivo.png>   guarda vistas previas del overlay y sale
-                """, """
-                Fortnite 宝箱カウンター
-
-                オプション:
-                  --lang <fr|en|es|ja>   使用言語（フランス語、英語、スペイン語、日本語）
-                  --demos <folder>    リプレイフォルダー（既定: %LOCALAPPDATA%\FortniteGame\Saved\Demos）
-                  --data <folder>     データフォルダー（既定: %APPDATA%\ChestCounter）
-                  --once              終了済みのリプレイを解析して終了
-                  --reset-config      初期設定をやり直す
-                  --overlay-preview <file.png>   オーバーレイのプレビューを保存して終了
-                """));
+            Console.WriteLine(L.S("program.fortnite_chest_counter_options_lang_fr"));
             return 0;
     }
 }
@@ -125,9 +85,7 @@ if (previewPath == null && !AcquireInstance(instance, afterUpdate ? TimeSpan.Fro
     }
     // An older version is open (it cannot be brought to the front): say where it is.
     L.Set(store.LoadConfig()?.Language ?? L.SystemDefault);
-    var alreadyOpen = L.T("Le compteur de coffres est déjà ouvert : regarde dans la barre des tâches.",
-        "The chest counter is already open: look in the taskbar.",
-        "El contador de cofres ya está abierto: búscalo en la barra de tareas.");
+    var alreadyOpen = L.S("program.the_chest_counter_is_already_open");
     if (gui && OperatingSystem.IsWindows())
     {
         System.Windows.Forms.MessageBox.Show(alreadyOpen, "Chest Counter", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Information);
@@ -156,7 +114,7 @@ if (L.Normalize(config.Language) == null)
 }
 L.Set(config.Language);
 config.ApplyTimeSettings();
-appName = L.T("Compteur de coffres Fortnite", "Fortnite Chest Counter", "Contador de cofres de Fortnite", "Fortnite 宝箱カウンター");
+appName = L.S("program.fortnite_chest_counter");
 
 if (demosArg != null) config.DemosFolder = demosArg;
 var defaultDemos = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FortniteGame", "Saved", "Demos");
@@ -191,7 +149,7 @@ if (previewPath != null)
             Thread.Sleep(600);
             var name = Path.GetFileNameWithoutExtension(previewPath) + (style == "classic" ? "" : "-" + style) + suffix + ".png";
             var file = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(previewPath)) ?? ".", name);
-            Console.WriteLine(NativeOverlay.Snapshot(file) ? L.T($"Aperçu : {file}", $"Preview: {file}", $"Vista previa: {file}", $"プレビュー: {file}") : L.T($"Échec de la capture : {file}", $"Capture failed: {file}", $"Error de captura: {file}", $"画像の保存に失敗しました: {file}"));
+            Console.WriteLine(NativeOverlay.Snapshot(file) ? L.F("program.preview", file) : L.F("program.capture_failed", file));
         }
     }
     return 0;
@@ -222,7 +180,7 @@ if (once)
     tracker.Scan(ignoreQuietPeriod: true);
     ReportWriter.WriteAll(store, config, data);
     tracker.PrintSummary();
-    Console.WriteLine(L.T($"  Rapport : {store.ReportPath}", $"  Report: {store.ReportPath}", $"  Informe: {store.ReportPath}", $"  レポート: {store.ReportPath}"));
+    Console.WriteLine(L.F("program.report", store.ReportPath));
     return 0;
 }
 
@@ -265,9 +223,7 @@ Console.SetOut(log); // what the counter prints goes to the "Activity" of the wi
 if (reanalyzing)
 {
     Console.ForegroundColor = ConsoleColor.Cyan;
-    Console.WriteLine(L.T("Nouvelle version de l'analyse : les replays encore présents vont être réanalysés (sans doublon).",
-        "New analysis version: the replays still on disk will be analyzed again (no duplicates).",
-        "Nueva versión del análisis: las repeticiones del disco se analizarán de nuevo (sin duplicados).", "解析機能が更新されました。保存されているリプレイを再解析します（重複集計はしません）。"));
+    Console.WriteLine(L.S("program.new_analysis_version_the_replays_still"));
     Console.ResetColor();
 }
 
@@ -286,9 +242,7 @@ if (OperatingSystem.IsWindows())
     if (Process.GetProcessesByName("ChestTracker") is { Length: > 0 } oldTool)
     {
         Console.ForegroundColor = ConsoleColor.Yellow;
-        Console.WriteLine(L.T("L'ancienne version (ChestTracker.exe) est encore ouverte : ferme-la, sinon les deux comptent en même temps.",
-            "The old version (ChestTracker.exe) is still open: close it, otherwise both count at the same time.",
-            "La versión antigua (ChestTracker.exe) sigue abierta: ciérrala, si no las dos cuentan a la vez.", "旧バージョン（ChestTracker.exe）がまだ起動しています。同時に集計されるため、旧バージョンを閉じてください。"));
+        Console.WriteLine(L.S("program.the_old_version_chesttracker_exe_is"));
         Console.ResetColor();
         foreach (var p in oldTool) p.Dispose();
     }
@@ -299,15 +253,9 @@ if (!tracker.ReplayFiles().Any())
 {
     Console.ForegroundColor = ConsoleColor.DarkYellow;
     Console.WriteLine(Directory.Exists(config.DemosFolder)
-        ? L.T("Aucun replay pour l'instant : c'est normal si tu n'as pas encore joué depuis que les replays sont activés.",
-              "No replay yet: that is expected if you have not played since replays were turned on.",
-              "Aún no hay repeticiones: es normal si no has jugado desde que activaste las repeticiones.", "リプレイがまだありません。リプレイを有効にしてから一度もプレイしていない場合は正常です。")
-        : L.T("Le dossier des replays n'existe pas encore : Fortnite le crée à la première partie enregistrée.",
-              "The replays folder does not exist yet: Fortnite creates it with the first recorded match.",
-              "La carpeta de repeticiones aún no existe: Fortnite la crea con la primera partida grabada.", "リプレイフォルダーがまだありません。Fortniteで初めて試合を録画すると作成されます。"));
-    Console.WriteLine(L.T("Vérifie dans Fortnite : Paramètres → Jeu → Rediffusions → Enregistrer les rediffusions.",
-        "Check in Fortnite: Settings → Game → Replays → Record Replays.",
-        "Compruébalo en Fortnite: Ajustes → Juego → Repeticiones → Grabar repeticiones."));
+        ? L.S("program.no_replay_yet_that_is_expected")
+        : L.S("program.the_replays_folder_does_not_exist"));
+    Console.WriteLine(L.S("program.check_in_fortnite_settings_game_replays"));
     Console.ResetColor();
 }
 
@@ -382,15 +330,11 @@ if (gui)
         var startUrl = guiServer.Url + "&w=1" + (Environment.GetEnvironmentVariable("CHESTCOUNTER_GUI_TAB") is { Length: > 0 } startTab ? "#" + startTab : "");
         GuiWindow.Start(startUrl, Path.Combine(store.Folder, "webview"), $"{appName} {AppInfo.VersionText}", startHidden: auto,
             quit: () => { quit = true; wake.Set(); },
-            closeQuestion: () => L.T("Fermer le compteur de coffres ?\n\nTes prochaines parties ne seront comptées qu'à sa prochaine ouverture.",
-                "Close the chest counter?\n\nYour next matches will only be counted when it is opened again.",
-                "¿Cerrar el contador de cofres?\n\nTus próximas partidas solo se contarán cuando se vuelva a abrir."),
+            closeQuestion: () => L.S("program.close_the_chest_counter_your_next"),
             closeTitle: () => appName,
-            openText: () => L.T("Ouvrir", "Open", "Abrir"),
-            quitText: () => L.T("Fermer le compteur", "Close the counter", "Cerrar el contador"),
-            trayNotice: () => L.T("Le compteur continue de compter dans la zone de notification, à côté de l'horloge, en bas à droite de la barre des tâches (icône du coffre, parfois derrière la petite flèche ^). Clique dessus pour le rouvrir.",
-                "The counter keeps counting in the notification area, next to the clock, at the bottom right of the taskbar (chest icon, sometimes behind the small ^ arrow). Click it to open it again.",
-                "El contador sigue contando en el área de notificación, junto al reloj, abajo a la derecha de la barra de tareas (icono del cofre, a veces detrás de la pequeña flecha ^). Haz clic en él para volver a abrirlo."));
+            openText: () => L.S("program.open"),
+            quitText: () => L.S("program.close_the_counter"),
+            trayNotice: () => L.S("program.the_counter_keeps_counting_in_the"));
     }
     else if (!auto)
     {
@@ -458,7 +402,7 @@ while (!quit)
         }
         catch (Exception ex)
         {
-            Console.WriteLine(L.T($"Erreur pendant la surveillance : {ex.Message}", $"Error while watching: {ex.Message}", $"Error durante la vigilancia: {ex.Message}", $"監視中にエラーが発生しました: {ex.Message}"));
+            Console.WriteLine(L.F("program.error_while_watching", ex.Message));
         }
         // A replay being written: check again soon. Otherwise only a safety scan once a minute.
         nextScan = DateTime.UtcNow.AddSeconds(tracker.IsFinishing ? 2 : tracker.HasPending ? 15 : (watcher != null && !auto ? 60 : 10));
@@ -505,9 +449,7 @@ while (!quit)
         {
             updateAnnounced = true;
             Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine(L.T($"Nouvelle version {pendingUpdate.Version.ToString(3)} disponible : ses nouveautés sont affichées dans l'accueil.",
-                $"New version {pendingUpdate.Version.ToString(3)} available: what's new is shown on the home tab.",
-                $"Nueva versión {pendingUpdate.Version.ToString(3)} disponible: las novedades se muestran en el inicio."));
+            Console.WriteLine(L.F("program.new_version_available_what_s_new", pendingUpdate.Version.ToString(3)));
             Console.ResetColor();
         }
     }
