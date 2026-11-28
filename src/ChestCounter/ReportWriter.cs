@@ -243,6 +243,9 @@ public static class ReportWriter
             + (bestDay > 0 ? $"<span id=\"axis-best\">{L.S("report.best_day")} : {bestDate.ToString(L.S("report.d_mmm"), Fr)} · {L.C(bestDay, "report.chest_3")}</span>" : "")
             + $"<span>{L.S("report.today")}</span></div></div></section>");
 
+        // Statistics (records, per mode), right after the chart: they follow the match filter, like the tiles above.
+        sb.Append(ReportStats.Html(matches, config, DateTime.UtcNow));
+
         // By chest type (with the other interactions, not in the total) | where the player's treasures come from.
         var byKind = matches.SelectMany(m => m.Chests).GroupBy(c => ChestKinds.Canonical(c.Kind)).OrderByDescending(g => g.Count()).ToList();
         var kindMax = Math.Max(1, byKind.Count > 0 ? byKind.Max(g => g.Count()) : 1);

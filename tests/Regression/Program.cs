@@ -219,6 +219,8 @@ if (artifactIndex >= 0 && artifactIndex + 1 < args.Length)
         Assert(root.GetProperty("text").GetProperty("chest").GetString() == "coffre", "filter texts must be translated");
         Assert(html.Contains("id=\"tcount-matches\"") && html.Contains("data-i=\"0\""), "filter row markers missing");
     });
+var stats = Assembly.GetExecutingAssembly().GetTypes().FirstOrDefault(t => t.Name == "Stats");
+if (stats != null) Check("Statistics of the report", () => stats.GetMethod("Run")!.Invoke(null, null));
 Check("Release notes: a What's new list in every language", () =>
 {
     foreach (var code in L.Codes)

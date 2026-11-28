@@ -233,3 +233,8 @@ tr.boosted td:first-child{box-shadow:inset 4px 0 0 #e2702f;padding-left:14px}
 .prize .pk{font-size:12px;color:var(--cmuted)}
 .prize.got{border:2px solid var(--team);padding:7px}
 .prize.got img{filter:none;opacity:1}
+/* Statistics (ReportStats): records as tiles, then one table per mode */
+.stats h3{margin:0 0 10px;font-size:22px;line-height:1.2;color:var(--title)}
+.stats .statsec+.statsec{margin-top:20px}
+.stats .tiles.recs{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:820px){.stats .tiles.recs{grid-template-columns:1fr}}

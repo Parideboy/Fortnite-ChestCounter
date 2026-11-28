@@ -112,7 +112,15 @@ refresh();
     if(per[bi]>0)set('axis-best',D.text.bestDay+D.text.sep+D.days[bi]+' · '+per[bi]+' '+unit(per[bi]));
     else set('axis-best','');
   }
-  [].forEach.call(box.querySelectorAll('.chip'),function(c){c.addEventListener('click',function(){n=parseInt(c.getAttribute('data-n'),10)||0;put(key,String(n));render()})});
-  render();
+  // Statistics: the counter wrote one variant of the part per choice (the others in <template data-stats-n="N">);
+  // show the one of the chosen chip, and the version of all matches when that choice has no variant of its own.
+  var stats=document.getElementById('stats'),statsbody=stats?stats.querySelector('.statsbody'):null,statsAll=statsbody?statsbody.innerHTML:'';
+  function showStats(){
+    if(!statsbody)return;
+    var t=n>0&&n<D.rows.length?stats.querySelector('template[data-stats-n="'+n+'"]'):null;
+    statsbody.innerHTML=t?t.innerHTML:statsAll;
+  }
+  [].forEach.call(box.querySelectorAll('.chip'),function(c){c.addEventListener('click',function(){n=parseInt(c.getAttribute('data-n'),10)||0;put(key,String(n));render();showStats()})});
+  render();showStats();
 })();
 })();</script>
