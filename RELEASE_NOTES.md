@@ -1,4 +1,4 @@
-**English** · Download **`ChestCounter.exe`** below and run it. Nothing to install. Your history and settings are kept. This is a **pre-release of a community fork** of [Chest Counter](https://github.com/LED-N/Fortnite-ChestCounter): it gathers the improvements proposed to the original project, and it gets its updates from this fork. The weekly treasure hunt data still comes from the original project.
+**English** · Download **`ChestCounter.exe`** below and run it. Nothing to install. Your history and settings are kept. This is a release of a **community fork** of [Chest Counter](https://github.com/LED-N/Fortnite-ChestCounter): it gathers the improvements proposed to the original project, and it gets its updates from this fork. The weekly treasure hunt data still comes from the original project.
 
 > **Turn on replays in Fortnite first**: *Settings → Game → Replays → Record Replays: On*. The tool only reads these replay files: no game modification, no access to the game's memory.
 
@@ -15,7 +15,7 @@ Windows may show *"Windows protected your PC"* (unsigned exe): *More info → Ru
 
 ---
 
-**Français** · Télécharge **`ChestCounter.exe`** ci-dessous et lance-le. Rien à installer. Ton historique et tes réglages sont conservés. Ceci est une **préversion d'un fork communautaire** de [Chest Counter](https://github.com/LED-N/Fortnite-ChestCounter) : elle rassemble les améliorations proposées au projet d'origine, et se met à jour depuis ce fork. Les données hebdomadaires de la chasse au trésor viennent toujours du projet d'origine.
+**Français** · Télécharge **`ChestCounter.exe`** ci-dessous et lance-le. Rien à installer. Ton historique et tes réglages sont conservés. Ceci est une version d'un **fork communautaire** de [Chest Counter](https://github.com/LED-N/Fortnite-ChestCounter) : elle rassemble les améliorations proposées au projet d'origine, et se met à jour depuis ce fork. Les données hebdomadaires de la chasse au trésor viennent toujours du projet d'origine.
 
 > **Active d'abord les rediffusions dans Fortnite** : *Paramètres → Jeu → Rediffusions → Enregistrer les rediffusions : Activé*. L'outil lit uniquement ces fichiers replay : aucune modification du jeu, aucun accès à la mémoire du jeu.
 
@@ -32,7 +32,7 @@ Windows peut afficher « Windows a protégé votre ordinateur » (exe non signé
 
 ---
 
-**Español** · Descarga **`ChestCounter.exe`** aquí abajo y ejecútalo. No hay nada que instalar. Tu historial y tus ajustes se conservan. Esta es una **versión preliminar de un fork comunitario** de [Chest Counter](https://github.com/LED-N/Fortnite-ChestCounter): reúne las mejoras propuestas al proyecto original y se actualiza desde este fork. Los datos semanales de la búsqueda del tesoro siguen viniendo del proyecto original.
+**Español** · Descarga **`ChestCounter.exe`** aquí abajo y ejecútalo. No hay nada que instalar. Tu historial y tus ajustes se conservan. Esta es una versión de un **fork comunitario** de [Chest Counter](https://github.com/LED-N/Fortnite-ChestCounter): reúne las mejoras propuestas al proyecto original y se actualiza desde este fork. Los datos semanales de la búsqueda del tesoro siguen viniendo del proyecto original.
 
 > **Activa primero las repeticiones en Fortnite**: *Configuración → Juego → Repeticiones → Grabar repeticiones: Activado*. La herramienta solo lee estos archivos de repetición: ninguna modificación del juego, ningún acceso a la memoria del juego.
 
@@ -49,7 +49,7 @@ Windows puede mostrar «Windows protegió su PC» (exe sin firmar): *Más inform
 
 ---
 
-**日本語** · 下の **`ChestCounter.exe`** をダウンロードして実行してください。インストールは不要です。これまでの記録と設定はそのまま引き継がれます。これは [Chest Counter](https://github.com/LED-N/Fortnite-ChestCounter) の**コミュニティフォークのプレリリース版**です。元のプロジェクトに提案された改善をまとめたもので、更新はこのフォークから届きます。毎週のお宝探しのデータは、引き続き元のプロジェクトから取得します。
+**日本語** · 下の **`ChestCounter.exe`** をダウンロードして実行してください。インストールは不要です。これまでの記録と設定はそのまま引き継がれます。これは [Chest Counter](https://github.com/LED-N/Fortnite-ChestCounter) の**コミュニティフォーク**版です。元のプロジェクトに提案された改善をまとめたもので、更新はこのフォークから届きます。毎週のお宝探しのデータは、引き続き元のプロジェクトから取得します。
 
 > **まず Fortnite でリプレイを有効にしてください**：*設定 → ゲーム → リプレイ → リプレイを記録：オン*。このツールはリプレイファイルを読むだけで、ゲームの改変やゲームのメモリへのアクセスは一切行いません。
 
