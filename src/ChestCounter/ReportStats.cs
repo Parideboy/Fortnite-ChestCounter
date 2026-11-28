@@ -32,6 +32,8 @@ public static partial class ReportStats
         ("modes", Modes),
         ("pace", Pace),
         ("placement", Placement),
+        ("drystreak", DryStreak),
+        ("heatmap", Heatmap),
         ("destroyed", Destroyed),
         ("vehicles", Vehicles),
         ("containers", Containers),
