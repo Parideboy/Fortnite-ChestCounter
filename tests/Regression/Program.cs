@@ -225,6 +225,48 @@ Check("Release notes: a What's new list in every language", () =>
         Assert(ReleaseNotes.WhatsNew(ReleaseNotes.Embedded, code).Count >= 3, $"No What's new list for {code}");
     Assert(ReleaseNotes.WhatsNew(ReleaseNotes.Embedded, "ja")[0] != ReleaseNotes.WhatsNew(ReleaseNotes.Embedded, "en")[0], "Japanese notes fall back to English");
 });
+// The real app, as the window starts it: the page must receive a complete state (a state that cannot be built
+// leaves the window empty, as when a shared field of Program was shadowed by a local in 1.6.0).
+Check("Window state is complete (real app)", () =>
+{
+    var exe = Path.Combine(AppContext.BaseDirectory, "ChestCounter.exe");
+    Assert(File.Exists(exe), "ChestCounter.exe not next to the tests");
+    var root = Path.Combine(Path.GetTempPath(), "ChestCounterGuiState-" + Guid.NewGuid().ToString("N"));
+    var urlFile = Path.Combine(root, "url.txt");
+    Directory.CreateDirectory(Path.Combine(root, "demos"));
+    var start = new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
+    foreach (var arg in new[] { "--lang", "en", "--data", Path.Combine(root, "data"), "--demos", Path.Combine(root, "demos") }) start.ArgumentList.Add(arg);
+    start.Environment["CHESTCOUNTER_GUI_URL_FILE"] = urlFile;
+    start.Environment["CHESTCOUNTER_CONTENT_URL"] = "http://127.0.0.1:9/none"; // no network in tests
+    start.Environment["CHESTCOUNTER_UPDATE_API"] = "http://127.0.0.1:9/none";
+    using var app = System.Diagnostics.Process.Start(start)!;
+    app.OutputDataReceived += (_, _) => { };
+    app.ErrorDataReceived += (_, _) => { };
+    app.BeginOutputReadLine();
+    app.BeginErrorReadLine();
+    try
+    {
+        var until = DateTime.UtcNow.AddSeconds(60);
+        while (!File.Exists(urlFile) && DateTime.UtcNow < until && !app.HasExited) Thread.Sleep(200);
+        Assert(File.Exists(urlFile), app.HasExited ? $"the app exited ({app.ExitCode}) before serving the page" : "the app never served the page");
+        var url = new Uri(File.ReadAllText(urlFile).Trim());
+        var token = System.Web.HttpUtility.ParseQueryString(url.Query)["t"];
+        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(url, "/api/state"));
+        request.Headers.Add("X-Token", token);
+        using var response = http.Send(request);
+        Assert(response.IsSuccessStatusCode, $"state request failed: {(int)response.StatusCode}");
+        using var state = System.Text.Json.JsonDocument.Parse(response.Content.ReadAsStream());
+        foreach (var field in new[] { "txt", "settings", "overlay", "paths", "version" })
+            Assert(state.RootElement.TryGetProperty(field, out _), $"state has no \"{field}\"");
+        Assert(state.RootElement.GetProperty("txt").EnumerateObject().Any(), "state has no texts");
+    }
+    finally
+    {
+        try { app.Kill(entireProcessTree: true); app.WaitForExit(10_000); } catch { }
+        try { Directory.Delete(root, recursive: true); } catch { }
+    }
+});
 Console.WriteLine($"{passed} passed, {failures.Count} failed");
 return failures.Count == 0 ? 0 : 1;
 

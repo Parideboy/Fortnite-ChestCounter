@@ -64,7 +64,7 @@ for (var i = 0; i < args.Length; i++)
 }
 
 dataDir ??= Store.DefaultFolder();
-var store = new Store(dataDir);
+store = new Store(dataDir);
 ErrorLog.FilePath = store.ErrorLogPath;
 
 // One instance at a time: two would count the same matches and fight over the shortcuts.

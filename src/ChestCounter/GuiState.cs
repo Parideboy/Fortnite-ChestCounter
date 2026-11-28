@@ -4,6 +4,8 @@ using ChestCounter;
 /// <remarks>Part of the counter of <see cref="Program"/> (top-level statements): the state it shares is in Program.State.cs.</remarks>
 partial class Program
 {
+    static bool guiStateErrorLogged;
+
     static object GuiState()
     {
         try
@@ -12,9 +14,16 @@ partial class Program
             lastGuiState = state;
             return state;
         }
-        catch
+        catch (Exception ex)
         {
-            return lastGuiState ?? new { }; // the history was being written at that very moment: the previous state
+            // Usually the history being written at that very moment: the previous state. Logged once, since a state
+            // that cannot be built at all leaves the window empty.
+            if (!guiStateErrorLogged)
+            {
+                guiStateErrorLogged = true;
+                ErrorLog.Write("The state of the window could not be built", ex);
+            }
+            return lastGuiState ?? new { };
         }
     }
 
