@@ -13,7 +13,7 @@ if (args.Contains("--standby"))
 }
 
 // The counter is a window (graphical interface). The command line options write into the terminal they come from.
-var gui = !args.Any(a => a is "--once" or "--help" or "-h" or "--overlay-preview");
+var gui = !args.Any(a => a is "--once" or "--help" or "-h" or "--overlay-preview" or "--diagnose");
 if (OperatingSystem.IsWindows() && !gui)
 {
     NativeConsole.Ensure(attachToParent: true);
@@ -41,10 +41,12 @@ var once = false;
 var reset = false;
 var afterUpdate = false;   // restarted by the updater: waits for the previous instance to quit
 string? previewPath = null;
+var diagnosePath = args.Length == 1 && args[0].EndsWith(".replay", StringComparison.OrdinalIgnoreCase) ? args[0] : null;
 for (var i = 0; i < args.Length; i++)
 {
     switch (args[i])
     {
+        case "--diagnose": diagnosePath = args[++i]; break;
         case "--data": dataDir = args[++i]; break;
         case "--demos": demosArg = args[++i]; break;
         case "--lang": langArg = args[++i]; break;
@@ -66,6 +68,12 @@ for (var i = 0; i < args.Length; i++)
 dataDir ??= Store.DefaultFolder();
 store = new Store(dataDir);
 ErrorLog.FilePath = store.ErrorLogPath;
+
+// --diagnose <file.replay>, or a replay dropped on the exe: why each chest near the player was counted or not.
+if (diagnosePath != null)
+{
+    return Diagnose(diagnosePath, dataDir);
+}
 
 // One instance at a time: two would count the same matches and fight over the shortcuts.
 using var instance = new Mutex(false, AppInfo.InstanceMutexFor(dataDir));

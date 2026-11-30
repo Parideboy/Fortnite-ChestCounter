@@ -116,6 +116,7 @@ ChestCounter.exe --data <folder>               データ保存先を指定
 ChestCounter.exe --once                        終了済みリプレイを解析して終了
 ChestCounter.exe --reset-config                初期設定をやり直す
 ChestCounter.exe --overlay-preview <file.png>  オーバーレイ画像を保存して終了
+ChestCounter.exe --diagnose <file.replay>      試合のどの宝箱がカウントされたかを説明（リプレイを exe にドロップしても可）
 ```
 
 ## ソースからビルドする

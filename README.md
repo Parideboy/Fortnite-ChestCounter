@@ -215,6 +215,7 @@ ChestCounter.exe --data <folder>     another data folder
 ChestCounter.exe --once              analyze the finished replays, then quit (writes into the terminal)
 ChestCounter.exe --reset-config      forget the settings (your history is kept)
 ChestCounter.exe --overlay-preview <file.png>   save previews of the overlay, then quit
+ChestCounter.exe --diagnose <file.replay>       explain which chests of a match were counted (or drop the replay on the exe)
 ```
 
 ## Build it yourself

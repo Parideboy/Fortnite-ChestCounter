@@ -21,6 +21,14 @@ body:
     attributes:
       label: Fortnite season or update / Saison ou mise à jour de Fortnite
   - type: textarea
+    id: diagnosis
+    attributes:
+      label: Wrong count? Diagnosis of the match / Mauvais compte ? Diagnostic de la partie
+      description: >-
+        Drag the match's replay (%LOCALAPPDATA%\FortniteGame\Saved\Demos, newest file) onto ChestCounter.exe and paste the text file that opens. It lists each chest near you and why it was counted or not, without any player name.
+        / Fais glisser le replay de la partie (%LOCALAPPDATA%\FortniteGame\Saved\Demos, le plus récent) sur ChestCounter.exe et colle le fichier texte qui s'ouvre. Il liste chaque coffre près de toi et pourquoi il a été compté ou non, sans aucun nom de joueur.
+      render: text
+  - type: textarea
     id: log
     attributes:
       label: errors.log

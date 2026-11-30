@@ -19,7 +19,7 @@ namespace ChestCounter;
 public sealed class ReplayAnalyzer : FortniteReplayReader.ReplayReader
 {
     /// <summary>Stale = state received with the channel itself (searched before it became relevant to the recorder).</summary>
-    private sealed record SearchEvent(float Time, string ActorKey, string Label, uint? SearcherPawn, bool Destroyed = false, bool Stale = false);
+    private sealed record SearchEvent(float Time, string ActorKey, string Label, uint? SearcherPawn, bool Destroyed = false, bool Stale = false, uint? Actor = null);
     /// <summary>Owner = the container the item was thrown out of (the server makes it the owner of the pickup).</summary>
     private sealed record TossEvent(float Time, string Item, Pt? Loc, uint? Owner);
 
@@ -217,7 +217,11 @@ public sealed class ReplayAnalyzer : FortniteReplayReader.ReplayReader
     private readonly List<GrantEvent> _grants = new();
 
     /// <summary>Bump when the analysis changes so that existing replays are re-analyzed.</summary>
-    public const int CurrentVersion = 19; // 19: treasure source prefers own team's chests; 18: no treasure name guessed from an item held afterwards; source of spawned chests
+    public const int CurrentVersion = 20; // 20: chests destroyed or searched with nobody named go to the only player near them; 19: treasure source prefers own team's chests; 18: no treasure name guessed from an item held afterwards; source of spawned chests
+
+    /// <summary>Set before Analyze to fill Diagnosis (why each chest near the player was counted or not).</summary>
+    public bool Diagnose { get; init; }
+    public List<string> Diagnosis { get; } = new();
 
     private static readonly bool ProbeDebug = Environment.GetEnvironmentVariable("CHESTCOUNTER_DEBUG") == "4";
 
@@ -557,7 +561,7 @@ public sealed class ReplayAnalyzer : FortniteReplayReader.ReplayReader
                     {
                         _searched.Add(containerKey);
                         _lastOpener[containerKey] = openedBy;
-                        _searches.Add(new SearchEvent(Now, containerKey, containerLabel, openedBy, Stale: stale));
+                        _searches.Add(new SearchEvent(Now, containerKey, containerLabel, openedBy, Stale: stale, Actor: Channels[channelIndex]?.ActorId));
                     }
                     else if (Debug == "1")
                     {
@@ -572,7 +576,7 @@ public sealed class ReplayAnalyzer : FortniteReplayReader.ReplayReader
                     // more if it was refilled since its last opening.
                     _channelSearched[channelIndex] = true;
                     _lastOpener[containerKey] = destroyer;
-                    _searches.Add(new SearchEvent(Now, containerKey, containerLabel, destroyer, Destroyed: true, Stale: stale));
+                    _searches.Add(new SearchEvent(Now, containerKey, containerLabel, destroyer, Destroyed: true, Stale: stale, Actor: Channels[channelIndex]?.ActorId));
                 }
                 else if (container.bDestroyed && container.SearchingPawn is null or 0 && !stale && StableKey(containerKey)
                     && (!_searched.Contains(containerKey) || (_channelSearched.TryGetValue(channelIndex, out var opened) && !opened))
@@ -757,6 +761,10 @@ public sealed class ReplayAnalyzer : FortniteReplayReader.ReplayReader
         // A stale search of a stable container is real (old searches seen again were dropped, and the target was right
         // there: dormant ammo box, chest broken...). A stale search of a container without identity is not counted.
         ResolveOrphans();
+        if (Diagnose)
+        {
+            Explain(targetPawns);
+        }
         var interactions = _searches
             .Where(s => s.SearcherPawn is uint p && targetPawns.Contains(p) && (!s.Stale || StableKey(s.ActorKey)))
             .OrderBy(s => s.Time)
@@ -1091,46 +1099,116 @@ public sealed class ReplayAnalyzer : FortniteReplayReader.ReplayReader
     /// spilled (within 4.5 m, nobody closer). The loot is the chest's own for sure: the server makes the container
     /// the owner of the pickups it throws out, which also tells where a level placed chest stands. Measured on 99
     /// replays: a player's own chests spill their loot at 1 to 4 m (2 m median); in every such case looked at, the
-    /// player had just broken a prop next to the chest.
+    /// player had just broken a prop next to the chest. A player farther away gets it only when alone near it (Culprit).
+    ///
+    /// The same goes for a fresh search whose opener the replay never received: at a low frame rate the client records
+    /// fewer updates, and the brief moment SearchingPawn names the opener can be lost.
     /// </summary>
     private void ResolveOrphans()
     {
         foreach (var orphan in _orphans)
         {
-            var loot = _tosses.Where(x => x.Loc != null && x.Owner == orphan.Actor && Math.Abs(x.Time - orphan.Time) <= 2f).Select(x => x.Loc!.Value).ToList();
-            if (loot.Count == 0)
+            if (Culprit(orphan.Actor, orphan.Time) is not var (nearest, meters))
             {
                 continue;
             }
-
-            uint nearest = 0;
-            var nearestDistance = 450f;
-            foreach (var pawn in _pawnToPlayerState.Keys)
-            {
-                if (PositionOf(pawn, orphan.Time) is not { } at)
-                {
-                    continue;
-                }
-                var d = loot.Min(l => Distance(at, l));
-                if (d < nearestDistance)
-                {
-                    nearestDistance = d;
-                    nearest = pawn;
-                }
-            }
-            if (nearest == 0)
-            {
-                continue;
-            }
-
             if (Debug == "1")
             {
-                Console.Error.WriteLine($"DBG orphan {orphan.Time,7:F1}s {orphan.Label} nearest pawn {nearest} at {nearestDistance / 100:F1} m");
+                Console.Error.WriteLine($"DBG orphan {orphan.Time,7:F1}s {orphan.Label} nearest pawn {nearest} at {meters:F1} m");
             }
             if (_searched.Add(orphan.ActorKey + "#orphan" + orphan.Time.ToString("F0")))
             {
-                _searches.Add(new SearchEvent(orphan.Time, orphan.ActorKey, orphan.Label, nearest, Destroyed: true));
+                _searches.Add(new SearchEvent(orphan.Time, orphan.ActorKey, orphan.Label, nearest, Destroyed: true, Actor: orphan.Actor));
             }
+        }
+
+        for (var i = 0; i < _searches.Count; i++)
+        {
+            var search = _searches[i];
+            if (search is { SearcherPawn: null, Stale: false, Actor: uint container } && Culprit(container, search.Time) is var (opener, _))
+            {
+                _searches[i] = search with { SearcherPawn = opener };
+            }
+        }
+    }
+
+    /// <summary>Where a container stands: its loot spawns there (the pickups thrown out of it within 2 s).</summary>
+    private List<Pt> LootSpots(uint container, float time) =>
+        _tosses.Where(x => x.Loc != null && x.Owner == container && Math.Abs(x.Time - time) <= 2f).Select(x => x.Loc!.Value).ToList();
+
+    /// <summary>Every pawn whose position is known at that time (players and bots), nearest to the spots first.</summary>
+    private List<(uint Pawn, float Distance)> PawnsNear(List<Pt> spots, float time) =>
+        _pawnTrack.Keys.Union(_pawnToPlayerState.Keys)
+            .Select(pawn => (Pawn: pawn, At: PositionOf(pawn, time)))
+            .Where(x => x.At != null)
+            .Select(x => (x.Pawn, Distance: spots.Min(s => Distance(x.At!.Value, s))))
+            .OrderBy(x => x.Distance)
+            .ToList();
+
+    /// <summary>
+    /// Who emptied a container the replay names nobody for: the pawn standing within 4.5 m of its loot (nobody closer),
+    /// else the only pawn within 20 m of it, with everybody else 30 m away and twice as far at least. Measured on 99
+    /// replays: 33 chests destroyed with no instigator had a player 5 to 20 m from them; for 17 of them nobody else
+    /// stood within 30 m (bots included), mostly from 40 m to 650 m (chests broken by shooting or blowing up their support).
+    /// </summary>
+    private (uint Pawn, float Meters)? Culprit(uint container, float time)
+    {
+        var spots = LootSpots(container, time);
+        if (spots.Count == 0)
+        {
+            return null;
+        }
+        var near = PawnsNear(spots, time);
+        if (near.Count == 0)
+        {
+            return null;
+        }
+        var (pawn, distance) = near[0];
+        var runnerUp = near.Count > 1 ? near[1].Distance : float.MaxValue;
+        var alone = distance <= 2000f && runnerUp >= 3000f && runnerUp >= 2 * distance;
+        return distance < 450f || alone ? (pawn, distance / 100) : null;
+    }
+
+    /// <summary>
+    /// Fills Diagnosis: every chest the player counted, and every chest event within 30 m of the player that was not
+    /// counted, with the reason. Meant to be pasted into a bug report.
+    /// </summary>
+    private void Explain(HashSet<uint> targetPawns)
+    {
+        string M(float? cm) => cm is { } v && v < float.MaxValue ? $"{v / 100:F1} m" : "?";
+        var events = _searches
+            .Select(s => (s.Time, s.Label, s.ActorKey, s.Actor, s.SearcherPawn, s.Stale, How: s.Destroyed ? "destroyed" : "opened"))
+            .Concat(_orphans
+                .Where(o => !_searches.Any(s => s.Actor == o.Actor && s.Destroyed))
+                .Select(o => (o.Time, o.Label, o.ActorKey, Actor: (uint?)o.Actor, SearcherPawn: (uint?)null, Stale: false, How: "destroyed, nobody named")))
+            .Where(e => ChestKinds.IsChest(ChestKinds.Classify(e.Label)))
+            .OrderBy(e => e.Time);
+
+        foreach (var e in events)
+        {
+            var spots = e.Actor is uint actor ? LootSpots(actor, e.Time) : new List<Pt>();
+            var near = spots.Count > 0 ? PawnsNear(spots, e.Time) : new List<(uint Pawn, float Distance)>();
+            float? me = near.Where(x => targetPawns.Contains(x.Pawn)).Select(x => (float?)x.Distance).FirstOrDefault();
+            float? other = near.Where(x => !targetPawns.Contains(x.Pawn)).Select(x => (float?)x.Distance).FirstOrDefault();
+            var mine = e.SearcherPawn is uint p && targetPawns.Contains(p);
+            if (!mine && me is not < 3000f)
+            {
+                continue;
+            }
+
+            var verdict = mine && (!e.Stale || StableKey(e.ActorKey)) ? "COUNTED"
+                : mine ? "not counted: already searched when it came into view"
+                : e.SearcherPawn is uint ? "not counted: given to another player"
+                : spots.Count == 0 ? "not counted: the replay names nobody and has no loot from it"
+                : "not counted: the replay names nobody and you were not the only one close";
+            Diagnosis.Add($"{e.Time,7:F1}s  {ChestKinds.Classify(e.Label),-22} {e.How,-24} you {M(me),-8} nearest other {M(other),-8} {verdict}");
+        }
+
+        var samples = _pawnTrack.Where(kv => targetPawns.Contains(kv.Key)).SelectMany(kv => kv.Value).OrderBy(x => x.T).ToList();
+        var gaps = samples.Zip(samples.Skip(1), (a, b) => b.T - a.T).Where(g => g < 10f).OrderBy(g => g).ToList();
+        if (gaps.Count > 0)
+        {
+            Diagnosis.Add($"Your position: {samples.Count} samples, median gap {gaps[gaps.Count / 2]:F2} s, longest {gaps[^1]:F1} s.");
         }
     }
 

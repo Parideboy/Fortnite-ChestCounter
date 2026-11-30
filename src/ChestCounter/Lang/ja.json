@@ -186,7 +186,7 @@
   "program.downloading_version": "バージョン {0} をダウンロードしています…",
   "program.error_while_watching": "監視中にエラーが発生しました: {0}",
   "program.fortnite_chest_counter": "Fortnite 宝箱カウンター",
-  "program.fortnite_chest_counter_options_lang_fr": "Fortnite 宝箱カウンター\r\n\r\nオプション:\r\n  --lang <fr|en|es|ja>   使用言語（フランス語、英語、スペイン語、日本語）\r\n  --demos <folder>    リプレイフォルダー（既定: %LOCALAPPDATA%\\FortniteGame\\Saved\\Demos）\r\n  --data <folder>     データフォルダー（既定: %APPDATA%\\ChestCounter）\r\n  --once              終了済みのリプレイを解析して終了\r\n  --reset-config      初期設定をやり直す\r\n  --overlay-preview <file.png>   オーバーレイのプレビューを保存して終了\r",
+  "program.fortnite_chest_counter_options_lang_fr": "Fortnite 宝箱カウンター\r\n\r\nオプション:\r\n  --lang <fr|en|es|ja>   使用言語（フランス語、英語、スペイン語、日本語）\r\n  --demos <folder>    リプレイフォルダー（既定: %LOCALAPPDATA%\\FortniteGame\\Saved\\Demos）\r\n  --data <folder>     データフォルダー（既定: %APPDATA%\\ChestCounter）\r\n  --once              終了済みのリプレイを解析して終了\r\n  --reset-config      初期設定をやり直す\r\n  --overlay-preview <file.png>   オーバーレイのプレビューを保存して終了\r\n  --diagnose <file.replay>   試合のどの宝箱がカウントされたかを説明（リプレイを exe にドロップしても可）\r",
   "program.fortnite_has_been_open_for_40": "Fortniteを40分以上起動していますが、リプレイが記録されていません。試合をした場合は、Fortniteの「設定 → ゲーム → リプレイ → リプレイを記録」を確認してください。",
   "program.github_cannot_be_reached_right_now": "現在GitHubに接続できません。ネットワーク接続を確認し、後でもう一度お試しください。",
   "program.new_analysis_version_the_replays_still": "解析機能が更新されました。保存されているリプレイを再解析します（重複集計はしません）。",

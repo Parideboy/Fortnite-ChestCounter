@@ -214,6 +214,7 @@ ChestCounter.exe --data <dossier>    un autre dossier de données
 ChestCounter.exe --once              analyse les replays terminés puis quitte (écrit dans le terminal)
 ChestCounter.exe --reset-config      oublie les réglages (ton historique est conservé)
 ChestCounter.exe --overlay-preview <fichier.png>   enregistre des aperçus de l'overlay puis quitte
+ChestCounter.exe --diagnose <fichier.replay>       explique quels coffres d'une partie ont été comptés (ou dépose le replay sur l'exe)
 ```
 
 ## Le compiler soi-même

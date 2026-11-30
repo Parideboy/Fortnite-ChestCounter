@@ -214,6 +214,7 @@ ChestCounter.exe --data <carpeta>    otra carpeta de datos
 ChestCounter.exe --once              analiza las repeticiones terminadas y sale (escribe en la terminal)
 ChestCounter.exe --reset-config      olvida los ajustes (tu historial se conserva)
 ChestCounter.exe --overlay-preview <archivo.png>   guarda vistas previas del overlay y sale
+ChestCounter.exe --diagnose <archivo.replay>       explica qué cofres de una partida se contaron (o suelta la repetición sobre el exe)
 ```
 
 ## Compilarlo uno mismo
